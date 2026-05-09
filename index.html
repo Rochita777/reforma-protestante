@@ -1,0 +1,2976 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mapa Conceptual Interactivo | Reforma Protestante</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --azul: #101f3a;
+      --azul2: #173252;
+      --oro: #c59b4b;
+      --oro2: #f4d88a;
+      --papel: #fbf6ea;
+      --tinta: #152033;
+      --sombra: rgba(18, 25, 40, 0.18);
+    }
+
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      min-height: 100vh;
+      color: var(--tinta);
+      overflow-x: hidden;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(120, 90, 40, 0.35), transparent 30%),
+        radial-gradient(circle at 85% 12%, rgba(30, 40, 60, 0.30), transparent 28%),
+        linear-gradient(135deg, #e9dfc9 0%, #d8c9a3 45%, #cbb78c 100%);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(16, 31, 58, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(16, 31, 58, 0.035) 1px, transparent 1px);
+      background-size: 46px 46px;
+      mask-image: radial-gradient(circle, black 45%, transparent 88%);
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle, transparent 48%, rgba(15, 23, 42, 0.12) 100%);
+    }
+
+    .spark-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+      overflow: hidden;
+    }
+
+    .spark {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff 0%, #ffe9a8 35%, rgba(197,155,75,0.2) 70%, transparent 100%);
+      animation: sparkMove 850ms ease-out forwards;
+      filter: drop-shadow(0 0 8px #ffd66b);
+    }
+
+    .dust {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(197, 155, 75, 0.45);
+      animation: dustMove 1100ms ease-out forwards;
+      filter: blur(1px);
+    }
+
+    @keyframes sparkMove {
+      0% { transform: translate(0,0) scale(0.6); opacity: 1; }
+      100% { transform: translate(var(--x), var(--y)) scale(0); opacity: 0; }
+    }
+
+    @keyframes dustMove {
+      0% { transform: translate(0,0) scale(0.8); opacity: 0.65; }
+      100% { transform: translate(var(--x), var(--y)) scale(2.4); opacity: 0; }
+    }
+
+    header {
+      position: relative;
+      text-align: center;
+      padding: 38px 20px 24px;
+      z-index: 1;
+    }
+
+    .ornamento {
+      display: inline-flex;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 10px;
+      color: #7a5a25;
+      font-family: Georgia, "Times New Roman", serif;
+      letter-spacing: 2px;
+      font-size: .95rem;
+      opacity: 0.95;
+      text-transform: uppercase;
+      border-top: 1px solid rgba(122,90,37,.35);
+      border-bottom: 1px solid rgba(122,90,37,.35);
+      padding: 7px 18px;
+      background: rgba(255,255,255,.35);
+      border-radius: 999px;
+    }
+
+    header h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2.5rem, 5.5vw, 5.3rem);
+      letter-spacing: 3px;
+      color: var(--azul);
+      text-transform: uppercase;
+      text-shadow: 0 4px 0 rgba(197, 155, 75, 0.18);
+    }
+
+    header p {
+      margin: 14px auto 0;
+      background: linear-gradient(90deg, #102746, #21496f);
+      color: white;
+      display: inline-block;
+      padding: 10px 28px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: clamp(0.9rem, 2vw, 1.1rem);
+      box-shadow: 0 10px 25px rgba(16, 39, 70, 0.24);
+      border: 1px solid rgba(255,255,255,.3);
+    }
+
+    .container { width: min(1240px, 94%); margin: 0 auto 56px; position: relative; z-index: 1; }
+
+    .mapa {
+      background: linear-gradient(160deg, rgba(255,255,255,0.85), rgba(235,225,200,0.9));
+      box-shadow: 0 30px 90px rgba(40, 30, 15, 0.35);
+      border: 1px solid rgba(120, 90, 40, 0.5);
+      position: relative;
+      background: rgba(255, 255, 255, 0.82);
+      border: 1px solid rgba(197, 155, 75, 0.35);
+      border-radius: 34px;
+      padding: 30px;
+      box-shadow: 0 28px 75px rgba(20, 30, 45, 0.16);
+      overflow: hidden;
+      backdrop-filter: blur(14px);
+    }
+
+    .mapa::before {
+      content: "";
+      position: absolute;
+      inset: 12px;
+      border: 1px solid rgba(16, 31, 58, 0.11);
+      border-radius: 26px;
+      pointer-events: none;
+    }
+
+    .mapa::after {
+      content: "✍";
+      position: absolute;
+      right: 26px;
+      top: 16px;
+      color: rgba(197, 155, 75, 0.45);
+      font-size: 2.4rem;
+    }
+
+    .instruccion {
+      text-align: center;
+      margin-bottom: 26px;
+      color: #5c6575;
+      font-weight: 700;
+    }
+
+    .corrientes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+
+    .card, .bloque {
+      position: relative;
+      isolation: isolate;
+    }
+
+    .card {
+      background: linear-gradient(160deg, #fff 0%, var(--color-fondo) 100%);
+      border-radius: 26px;
+      padding: 24px;
+      min-height: 400px;
+      overflow: hidden;
+      border: 2px solid var(--color-suave);
+      box-shadow: 0 14px 34px rgba(15, 26, 45, 0.10);
+      transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      width: 160px;
+      height: 160px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,.95), transparent 68%);
+      right: -55px;
+      top: -70px;
+      z-index: -1;
+    }
+
+    .card::after, .bloque::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,.58) 50%, transparent 65%);
+      transform: translateX(-130%);
+      transition: 0.7s ease;
+      pointer-events: none;
+    }
+
+    .card:hover, .bloque:hover {
+      transform: translateY(-9px) scale(1.02);
+      box-shadow: 0 22px 52px rgba(15, 26, 45, 0.20);
+      filter: saturate(1.05);
+    }
+
+    .card:hover::after, .bloque:hover::after { transform: translateX(130%); }
+
+    .etiqueta {
+      display: inline-block;
+      background: linear-gradient(180deg, var(--color), var(--color-oscuro));
+      color: white;
+      padding: 8px 15px;
+      border-radius: 12px;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      margin-bottom: 10px;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      box-shadow: 0 8px 16px rgba(0,0,0,.14);
+    }
+
+    .titulo-card {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.45rem, 2vw, 1.9rem);
+      color: var(--color-oscuro);
+      margin-bottom: 12px;
+      text-transform: uppercase;
+    }
+
+    .persona { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; min-width: 0; }
+
+    .persona > div:last-child { min-width: 0; }
+
+    .titulo-card, .dato, .card li {
+      overflow-wrap: anywhere;
+      word-break: normal;
+    }
+
+    .retrato {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(circle at 35% 25%, rgba(255,255,255,.9), transparent 35%),
+        linear-gradient(145deg, var(--color-fondo), #ffffff);
+      border: 3px solid var(--color-suave);
+      box-shadow: inset 0 0 18px rgba(255,255,255,.7), 0 8px 18px rgba(0,0,0,.12);
+      overflow: hidden;
+      position: relative;
+      flex: 0 0 78px;
+    }
+
+    .retrato span {
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 900;
+      font-size: 1.28rem;
+      color: var(--color-oscuro);
+      border: 2px solid var(--color-suave);
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: rgba(255,255,255,.72);
+    }
+
+    .retrato::after {
+      content: "";
+      position: absolute;
+      inset: 13px;
+      border-radius: 50%;
+      border: 1px dashed rgba(0,0,0,.18);
+      pointer-events: none;
+    }
+
+    .retrato-lutero::before,
+    .retrato-calvino::before,
+    .retrato-enrique::before {
+      content: "";
+      position: absolute;
+      width: 74px;
+      height: 22px;
+      top: 8px;
+      border-radius: 50%;
+      background: rgba(16,31,58,.18);
+      transform: rotate(-6deg);
+    }
+
+    .retrato-enrique::before {
+      width: 60px;
+      height: 18px;
+      background: rgba(176,122,37,.25);
+      transform: rotate(4deg);
+    }
+
+    .retrato img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transform: scale(1.08);
+      filter: sepia(.12) contrast(1.05) saturate(.95);
+    }
+
+    .marco-museo {
+      border: 4px solid rgba(197,155,75,.9);
+      box-shadow:
+        0 0 0 4px rgba(255,255,255,.65) inset,
+        0 0 0 7px rgba(70,45,20,.18),
+        0 14px 28px rgba(45,30,10,.28),
+        0 0 28px rgba(197,155,75,.12);
+      transition: transform .35s ease, box-shadow .35s ease, filter .35s ease;
+    }
+
+    .marco-museo::before {
+      content: "";
+      position: absolute;
+      inset: -18px;
+      background: radial-gradient(circle, rgba(255,226,150,.46), transparent 58%);
+      opacity: 0;
+      transition: opacity .35s ease;
+      pointer-events: none;
+    }
+
+    .card:hover .marco-museo {
+      transform: scale(1.07);
+      box-shadow:
+        0 0 0 4px rgba(255,255,255,.70) inset,
+        0 0 0 7px rgba(70,45,20,.22),
+        0 18px 36px rgba(45,30,10,.36),
+        0 0 35px rgba(197,155,75,.45);
+      filter: brightness(1.05);
+    }
+
+    .card:hover .marco-museo::before { opacity: 1; }
+
+    .marco-museo:hover img,
+    .card:hover .marco-museo img {
+      transform: scale(1.16);
+      transition: transform .55s ease;
+    }
+
+    .sin-imagen {
+      background: linear-gradient(145deg, #f7ead2, #d8bd82);
+    }
+
+    .retrato:has(img) span,
+    .retrato:has(img)::before,
+    .retrato:has(img)::after {
+      display: none;
+    }
+
+    .dato { margin: 10px 0; font-size: clamp(.9rem, 1.25vw, 1rem); line-height: 1.42; }
+    .dato strong { color: #111827; }
+    ul { margin-left: 22px; margin-top: 8px; line-height: 1.5; }
+    .card ul { font-size: clamp(.86rem, 1.15vw, .98rem); }
+    li::marker { color: var(--color, var(--azul2)); }
+
+    .secciones { margin-top: 30px; display: grid; grid-template-columns: 1fr; gap: 18px; }
+
+    .bloque {
+      background: rgba(255,255,255,.88);
+      border-radius: 22px;
+      padding: 23px;
+      border: 1.8px solid rgba(31, 41, 55, 0.12);
+      box-shadow: 0 12px 28px rgba(15, 26, 45, 0.07);
+      cursor: pointer;
+      transition: 0.25s ease;
+      overflow: hidden;
+    }
+
+    .bloque h2 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.5rem;
+      margin-bottom: 10px;
+      color: var(--azul2);
+      text-transform: uppercase;
+    }
+
+    .comparaciones { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+
+    .mini {
+      border-left: 5px solid var(--azul2);
+      background: #f8fafc;
+      border-radius: 14px;
+      padding: 15px;
+    }
+
+    .timeline { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; margin-top: 15px; }
+
+    .momento {
+      flex: 1;
+      text-align: center;
+      padding: 15px;
+      background: #f8fafc;
+      border-radius: 16px;
+      border: 1px solid #d8e0ea;
+    }
+
+    .year {
+      display: inline-block;
+      background: linear-gradient(180deg, #173252, #0f2238);
+      color: white;
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-weight: 900;
+      margin-bottom: 8px;
+      box-shadow: 0 6px 14px rgba(16, 31, 58, .22);
+    }
+
+    .causa { display: flex; align-items: center; justify-content: center; gap: 18px; flex-wrap: wrap; font-weight: 800; }
+    .pill { background: #f1ebe1; border: 1px solid #d6c7b3; padding: 12px 18px; border-radius: 999px; }
+    .flecha { font-size: 1.8rem; color: var(--azul2); }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 15, 26, 0.64);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+      padding: 20px;
+    }
+
+    .modal.activo { display: flex; animation: aparecer 0.25s ease; }
+    @keyframes aparecer { from { opacity: 0; } to { opacity: 1; } }
+
+    .modal-card {
+      background: linear-gradient(145deg, #f4ecd8, #e6d8b5);
+      box-shadow: 0 40px 120px rgba(30, 20, 10, 0.6);
+      width: min(900px, 96vw);
+      max-height: 90vh;
+      overflow-y: auto;
+      background:
+        radial-gradient(circle at top left, rgba(255,255,255,.95), transparent 30%),
+        linear-gradient(135deg, #ffffff, var(--modal-bg, #f8fafc));
+      border-radius: 32px;
+      padding: 36px;
+      box-shadow: 0 34px 100px rgba(0, 0, 0, 0.38), 0 0 0 1px rgba(255,255,255,.45) inset;
+      animation: zoomIn 0.32s cubic-bezier(.2,.9,.2,1);
+      border: 3px solid var(--modal-color, #173252);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .modal-card::before {
+      content: "";
+      position: absolute;
+      inset: 14px;
+      border: 1px solid rgba(0,0,0,.08);
+      border-radius: 24px;
+      pointer-events: none;
+    }
+
+    .modal-card::after {
+      content: "✍";
+      position: absolute;
+      right: 24px;
+      top: 18px;
+      color: var(--modal-color, #173252);
+      opacity: .28;
+      font-size: 2.2rem;
+    }
+
+    @keyframes zoomIn {
+      from { transform: scale(0.82) translateY(20px); opacity: 0; }
+      to { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    .modal-top { display: flex; align-items: center; gap: 20px; margin-bottom: 20px; position: relative; z-index: 2; }
+
+    .modal-icon {
+      width: 112px;
+      height: 112px;
+      flex: 0 0 112px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.65rem;
+      font-weight: 900;
+      letter-spacing: .5px;
+      color: var(--modal-color, #173252);
+      background:
+        radial-gradient(circle at 35% 25%, rgba(255,255,255,.95), transparent 34%),
+        linear-gradient(145deg, #fff, var(--modal-bg, #eef3f7));
+      border: 4px solid rgba(197,155,75,.9);
+      box-shadow:
+        0 0 0 5px rgba(255,255,255,.70) inset,
+        0 0 0 8px rgba(70,45,20,.18),
+        0 18px 38px rgba(0,0,0,.22),
+        0 0 36px rgba(197,155,75,.35);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .modal-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transform: scale(1.08);
+    }
+
+    .modal-icon::after {
+      content: "";
+      position: absolute;
+      inset: 12px;
+      border-radius: 50%;
+      border: 1px dashed rgba(0,0,0,.22);
+    }
+
+    .modal h2 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2rem, 5vw, 3.3rem);
+      color: var(--modal-color, #173252);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .modal h3 { margin-top: 18px; margin-bottom: 8px; color: #111827; }
+    .modal p, .modal li { font-size: 1.15rem; line-height: 1.65; }
+
+    .botones { display: flex; justify-content: space-between; gap: 12px; margin-top: 28px; flex-wrap: wrap; position: relative; z-index: 2; }
+
+    button {
+      border: none;
+      background: linear-gradient(180deg, #1c3b60, #102746);
+      color: white;
+      border-radius: 999px;
+      padding: 12px 22px;
+      font-weight: 850;
+      cursor: pointer;
+      transition: 0.2s ease;
+      box-shadow: 0 10px 20px rgba(16, 39, 70, 0.22);
+    }
+
+    button:hover { transform: translateY(-2px); filter: brightness(1.08); }
+    .cerrar { background: linear-gradient(180deg, #8f2424, #6f1919); }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(16, 31, 58, .92);
+      color: white;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-weight: 800;
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: .25s ease;
+    }
+
+    .toast.ver { opacity: 1; bottom: 32px; }
+
+    .similitudes-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .sim-card {
+      background: rgba(255,255,255,.72);
+      border: 1px solid rgba(107,75,138,.22);
+      border-left: 5px solid #6b4b8a;
+      border-radius: 18px;
+      padding: 14px 16px;
+      box-shadow: 0 8px 20px rgba(50,35,70,.08);
+    }
+
+    .sim-card span {
+      font-size: 1.6rem;
+      display: inline-block;
+      margin-bottom: 5px;
+      filter: drop-shadow(0 3px 4px rgba(0,0,0,.18));
+    }
+
+    .sim-card strong {
+      display: block;
+      color: #553a74;
+      font-size: 1.05rem;
+      margin-bottom: 4px;
+    }
+
+    .sim-card p {
+      font-size: .98rem;
+      line-height: 1.45;
+      margin: 0;
+    }
+
+    @media (max-width: 700px) {
+      .similitudes-grid { grid-template-columns: 1fr; }
+    }
+
+    .diff-grid, .impact-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .diff-card, .impact-card, .time-card, .causa-card {
+      background: rgba(255,255,255,.74);
+      border-radius: 18px;
+      padding: 14px 16px;
+      box-shadow: 0 8px 20px rgba(20,30,45,.08);
+    }
+
+    .diff-card {
+      border: 1px solid rgba(23,50,82,.20);
+      border-top: 5px solid #173252;
+    }
+
+    .diff-card span, .impact-card span, .causa-card span {
+      font-size: 1.7rem;
+      display: inline-block;
+      margin-bottom: 6px;
+      filter: drop-shadow(0 3px 4px rgba(0,0,0,.18));
+    }
+
+    .diff-card strong, .impact-card strong, .time-card strong, .causa-card strong {
+      display: block;
+      color: var(--modal-color, #173252);
+      font-size: 1.05rem;
+      margin-bottom: 6px;
+    }
+
+    .diff-card p, .impact-card p, .time-card p, .causa-card p {
+      font-size: .96rem;
+      line-height: 1.45;
+      margin: 4px 0;
+    }
+
+    .timeline-pro {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr auto 1fr;
+      align-items: stretch;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .time-card {
+      border: 1px solid rgba(47,111,115,.22);
+      border-top: 5px solid #2f6f73;
+    }
+
+    .time-card span {
+      display: inline-block;
+      background: linear-gradient(180deg, #2f6f73, #1f5558);
+      color: white;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-weight: 900;
+      margin-bottom: 8px;
+      box-shadow: 0 6px 14px rgba(47,111,115,.23);
+    }
+
+    .time-arrow, .mega-arrow {
+      display: grid;
+      place-items: center;
+      font-size: 2rem;
+      color: var(--modal-color, #173252);
+      font-weight: 900;
+    }
+
+    .impact-card {
+      border: 1px solid rgba(93,70,54,.20);
+      border-left: 5px solid #5d4636;
+    }
+
+    .causa-pro {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr auto 1fr;
+      gap: 12px;
+      align-items: stretch;
+      margin-top: 16px;
+    }
+
+    .causa-card {
+      border: 1px solid rgba(138,91,34,.24);
+      border-top: 5px solid #8a5b22;
+    }
+
+    .idea-final {
+      margin-top: 16px;
+      padding: 13px 16px;
+      border-radius: 16px;
+      background: rgba(255,255,255,.68);
+      border: 1px dashed rgba(0,0,0,.18);
+      font-size: 1rem;
+      line-height: 1.45;
+    }
+
+    @media (max-width: 900px) {
+      .diff-grid, .impact-grid,
+      .timeline-pro, .causa-pro {
+        grid-template-columns: 1fr;
+      }
+      .time-arrow, .mega-arrow { transform: rotate(90deg); }
+    }
+
+    /* Mejora visual de iconos históricos */
+    .seal-icon {
+      font-size: 2.15rem !important;
+      width: 58px !important;
+      height: 58px !important;
+      border-radius: 50%;
+      display: grid !important;
+      place-items: center !important;
+      background:
+        radial-gradient(circle at 35% 25%, rgba(255,255,255,.96), rgba(245,225,170,.88) 52%, rgba(191,143,50,.35) 100%);
+      border: 2px solid rgba(197,155,75,.85) !important;
+      box-shadow:
+        inset 0 0 10px rgba(255,255,255,.85),
+        0 5px 12px rgba(50,35,15,.25),
+        0 0 14px rgba(197,155,75,.25);
+      transition: transform .35s ease, filter .35s ease, box-shadow .35s ease;
+    }
+
+    .card:hover .seal-icon,
+    .modal-icon:hover {
+      transform: scale(1.12) rotate(-4deg);
+      filter: brightness(1.12) saturate(1.15);
+      box-shadow:
+        inset 0 0 12px rgba(255,255,255,.95),
+        0 8px 18px rgba(50,35,15,.32),
+        0 0 28px rgba(244,216,138,.75);
+    }
+
+    .sello-lutero { --halo: rgba(37,63,102,.32); }
+    .sello-calvino { --halo: rgba(61,101,64,.32); }
+    .sello-anglicano { --halo: rgba(176,122,37,.34); }
+
+    .sello-lutero::before,
+    .sello-calvino::before,
+    .sello-anglicano::before {
+      content: "";
+      position: absolute;
+      inset: -12px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--halo), transparent 65%);
+      opacity: 0;
+      transition: opacity .35s ease;
+      pointer-events: none;
+    }
+
+    .card:hover .sello-lutero::before,
+    .card:hover .sello-calvino::before,
+    .card:hover .sello-anglicano::before { opacity: 1; }
+
+    @media (max-width: 900px) {
+      .corrientes, .comparaciones { grid-template-columns: 1fr; }
+      .timeline { flex-direction: column; }
+      .persona { align-items: flex-start; }
+      .modal-top { flex-direction: column; align-items: flex-start; }
+    }
+
+    /* =============================== */
+    /* PESTAÑAS, LOGO Y EXTRAS FINALES */
+    /* =============================== */
+
+    .logo-cbtis45 {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      z-index: 5;
+      pointer-events: none;
+      opacity: .78;
+      background:
+        radial-gradient(circle at 35% 25%, rgba(255,255,255,.70), rgba(251,246,234,.25) 55%, rgba(197,155,75,.18));
+      border: 1px solid rgba(197,155,75,.45);
+      box-shadow:
+        0 0 0 5px rgba(255,255,255,.13) inset,
+        0 8px 28px rgba(40,30,15,.22),
+        0 0 30px rgba(197,155,75,.20);
+      backdrop-filter: blur(6px);
+      color: rgba(16,31,58,.72);
+      font-family: Georgia, "Times New Roman", serif;
+      letter-spacing: 1px;
+      animation: selloFloat 6s ease-in-out infinite;
+    }
+
+    .logo-cbtis45 span {
+      font-size: .75rem;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .logo-cbtis45 strong {
+      display: block;
+      font-size: 1.75rem;
+      line-height: .95;
+      color: rgba(122,90,37,.82);
+    }
+
+    @keyframes selloFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+
+    .tabs-nav {
+      width: min(1180px, 94%);
+      margin: 0 auto 26px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      padding: 14px 16px;
+      border-radius: 28px;
+      background: rgba(255,255,255,.28);
+      border: 1px solid rgba(197,155,75,.36);
+      box-shadow: 0 14px 35px rgba(20,30,45,.12), inset 0 0 0 1px rgba(255,255,255,.35);
+      backdrop-filter: blur(16px);
+      position: sticky;
+      top: 10px;
+      z-index: 10;
+    }
+
+    .tab-btn {
+      border: 2px solid rgba(197,155,75,.48);
+      background: linear-gradient(180deg, rgba(255,255,255,.76), rgba(244,236,216,.54));
+      color: var(--azul);
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(40,30,15,.10);
+      transition: .28s ease;
+    }
+
+    .tab-btn:hover, .tab-btn.activo {
+      transform: translateY(-3px);
+      background: linear-gradient(180deg, #1c3b60, #102746);
+      color: white;
+      border-color: rgba(244,216,138,.85);
+      box-shadow: 0 10px 24px rgba(16,39,70,.24), 0 0 24px rgba(197,155,75,.28);
+    }
+
+    .tab-pane {
+      display: none;
+      animation: tabFade .38s ease;
+    }
+
+    .tab-pane.activa { display: block; }
+
+    @keyframes tabFade {
+      from { opacity: 0; transform: translateY(18px) scale(.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .extra-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0,1fr));
+      gap: 18px;
+      margin-top: 22px;
+    }
+
+    .extra-card, .personaje-card {
+      background: rgba(255,255,255,.76);
+      border-radius: 24px;
+      padding: 22px;
+      border: 1px solid rgba(197,155,75,.28);
+      box-shadow: 0 16px 36px rgba(20,30,45,.11);
+      transition: .28s ease;
+    }
+
+    .extra-card:hover, .personaje-card:hover, .curio-list article:hover, .par-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 24px 52px rgba(20,30,45,.16), 0 0 30px rgba(197,155,75,.16);
+    }
+
+    .extra-card h2, .personaje-card h2 {
+      font-family: Georgia, "Times New Roman", serif;
+      text-transform: uppercase;
+      margin: 10px 0;
+      color: var(--azul2);
+    }
+
+    .extra-icon {
+      width: 72px;
+      height: 72px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      font-size: 2.2rem;
+      border: 3px solid rgba(197,155,75,.72);
+      background: radial-gradient(circle, #fff, #f0dfb7);
+      box-shadow: 0 10px 24px rgba(40,30,15,.18);
+    }
+
+    .extra-card.azul { border-top: 6px solid #253f66; }
+    .extra-card.verde { border-top: 6px solid #3d6540; }
+    .extra-card.dorado { border-top: 6px solid #b07a25; }
+
+    .tabla-pro {
+      margin-top: 20px;
+      display: grid;
+      grid-template-columns: 1fr repeat(3, 1.2fr);
+      border: 1px solid rgba(16,31,58,.18);
+      border-radius: 20px;
+      overflow: hidden;
+      background: rgba(255,255,255,.72);
+      box-shadow: 0 14px 32px rgba(20,30,45,.10);
+    }
+
+    .tabla-pro > div {
+      padding: 14px;
+      border-right: 1px solid rgba(16,31,58,.12);
+      border-bottom: 1px solid rgba(16,31,58,.12);
+      line-height: 1.45;
+    }
+
+    .tabla-head {
+      background: linear-gradient(180deg, #173252, #102746);
+      color: white;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+    }
+
+    .personaje-card blockquote {
+      margin-top: 14px;
+      padding: 14px;
+      border-left: 4px solid var(--oro);
+      background: rgba(255,255,255,.55);
+      border-radius: 14px;
+      font-style: italic;
+      color: #4a3820;
+    }
+
+    .curio-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .curio-list article {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      padding: 18px;
+      border-radius: 20px;
+      background: rgba(255,255,255,.72);
+      border: 1px solid rgba(197,155,75,.25);
+      box-shadow: 0 12px 28px rgba(20,30,45,.08);
+      transition: .28s ease;
+    }
+
+    .curio-list span {
+      font-size: 2rem;
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,.16));
+    }
+
+    .pares-panel {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      align-items: center;
+      margin: 18px 0;
+      flex-wrap: wrap;
+    }
+
+    .pares-score, .reiniciar-pares {
+      border: 2px solid rgba(197,155,75,.48);
+      background: rgba(255,255,255,.72);
+      color: var(--azul);
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-weight: 900;
+      box-shadow: 0 8px 18px rgba(40,30,15,.10);
+    }
+
+    .reiniciar-pares {
+      cursor: pointer;
+    }
+
+    .pares-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0,1fr));
+      gap: 14px;
+    }
+
+    .par-card {
+      min-height: 94px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 14px;
+      border-radius: 18px;
+      background: linear-gradient(160deg, rgba(255,255,255,.86), rgba(244,236,216,.74));
+      border: 2px solid rgba(197,155,75,.38);
+      cursor: pointer;
+      font-weight: 900;
+      color: var(--azul);
+      box-shadow: 0 10px 22px rgba(20,30,45,.10);
+      transition: .25s ease;
+      user-select: none;
+    }
+
+    .par-card.seleccionada {
+      background: linear-gradient(180deg, #1c3b60, #102746);
+      color: white;
+      border-color: rgba(244,216,138,.9);
+      transform: translateY(-4px);
+    }
+
+    .par-card.correcta {
+      background: linear-gradient(180deg, #3d6540, #17371d);
+      color: white;
+      border-color: rgba(244,216,138,.9);
+      pointer-events: none;
+      box-shadow: 0 0 24px rgba(61,101,64,.35);
+    }
+
+    .par-card.error {
+      animation: shake .28s ease;
+      border-color: #8f2424;
+    }
+
+    @keyframes shake {
+      0%,100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    .creditos {
+      text-align: center;
+      margin: 54px auto 26px;
+      padding: 26px 20px;
+      color: rgba(40,30,20,.68);
+      font-family: Georgia, "Times New Roman", serif;
+      letter-spacing: 1px;
+      font-size: .95rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .creditos strong { color: #7a5a25; }
+    .creditos span {
+      display: block;
+      margin-top: 8px;
+      font-size: .78rem;
+      opacity: .72;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .linea-footer {
+      width: 240px;
+      height: 2px;
+      margin: 0 auto 18px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, rgba(197,155,75,.85), transparent);
+    }
+
+    @media (max-width: 900px) {
+      .extra-grid, .curio-list, .pares-grid, .tabla-pro {
+        grid-template-columns: 1fr;
+      }
+      .logo-cbtis45 {
+        width: 70px;
+        height: 70px;
+        opacity: .55;
+      }
+    }
+
+  
+    /* =============================== */
+    /* MEJORAS NUEVAS: ANIMACIÓN, TABS Y JUEGOS */
+    /* =============================== */
+
+    .fondo-animado {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .fondo-animado::before,
+    .fondo-animado::after {
+      content: "";
+      position: absolute;
+      width: 520px;
+      height: 520px;
+      border-radius: 50%;
+      filter: blur(46px);
+      opacity: .22;
+      animation: moverNiebla 16s ease-in-out infinite alternate;
+    }
+
+    .fondo-animado::before {
+      left: -120px;
+      top: 20%;
+      background: radial-gradient(circle, rgba(197,155,75,.65), transparent 70%);
+    }
+
+    .fondo-animado::after {
+      right: -140px;
+      bottom: 10%;
+      background: radial-gradient(circle, rgba(16,31,58,.55), transparent 70%);
+      animation-delay: -5s;
+    }
+
+    @keyframes moverNiebla {
+      from { transform: translate(0,0) scale(1); }
+      to { transform: translate(70px,-45px) scale(1.16); }
+    }
+
+    .logo-cbtis45 img {
+      max-width: 74%;
+      max-height: 74%;
+      object-fit: contain;
+      opacity: .86;
+      filter: drop-shadow(0 4px 10px rgba(0,0,0,.20));
+    }
+
+    .logo-cbtis45 .logo-text {
+      display: grid;
+      place-items: center;
+    }
+
+    .info-logo {
+      margin: 16px auto 0;
+      width: min(900px, 94%);
+      padding: 12px 16px;
+      border-radius: 18px;
+      background: rgba(255,255,255,.55);
+      border: 1px dashed rgba(122,90,37,.35);
+      color: rgba(40,30,20,.74);
+      font-size: .95rem;
+      line-height: 1.45;
+    }
+
+    .clickable-card {
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .clickable-card::after {
+      content: "Ver más";
+      position: absolute;
+      right: 16px;
+      bottom: 14px;
+      font-size: .78rem;
+      font-weight: 900;
+      color: var(--azul);
+      background: rgba(255,255,255,.70);
+      border: 1px solid rgba(197,155,75,.42);
+      padding: 6px 10px;
+      border-radius: 999px;
+      opacity: .72;
+    }
+
+    .comparacion-cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 20px;
+    }
+
+    .comp-card {
+      padding: 18px;
+      border-radius: 22px;
+      background: rgba(255,255,255,.75);
+      border: 1px solid rgba(197,155,75,.30);
+      box-shadow: 0 12px 30px rgba(20,30,45,.10);
+      transition: .28s ease;
+      cursor: pointer;
+    }
+
+    .comp-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 22px 45px rgba(20,30,45,.15), 0 0 26px rgba(197,155,75,.17);
+    }
+
+    .comp-card span {
+      font-size: 1.8rem;
+      display: inline-block;
+      margin-bottom: 8px;
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,.15));
+    }
+
+    .comp-card h3 {
+      font-family: Georgia, "Times New Roman", serif;
+      color: var(--azul2);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+
+    .juegos-menu {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 16px 0 22px;
+    }
+
+    .juego-btn {
+      border: 2px solid rgba(197,155,75,.55);
+      background: rgba(255,255,255,.68);
+      color: var(--azul);
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-weight: 900;
+      box-shadow: 0 8px 18px rgba(40,30,15,.10);
+    }
+
+    .juego-btn.activo,
+    .juego-btn:hover {
+      background: linear-gradient(180deg, #1c3b60, #102746);
+      color: white;
+      border-color: rgba(244,216,138,.85);
+    }
+
+    .juego-panel {
+      display: none;
+      animation: tabFade .35s ease;
+    }
+
+    .juego-panel.activo { display: block; }
+
+    .game-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .game-header h2 {
+      font-family: Georgia, "Times New Roman", serif;
+      color: var(--azul2);
+      text-transform: uppercase;
+      margin-bottom: 5px;
+    }
+
+    .rpg-estado {
+      border: 2px solid rgba(197,155,75,.48);
+      background: rgba(255,255,255,.72);
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-weight: 900;
+      color: var(--azul);
+    }
+
+    .rpg-box {
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      gap: 18px;
+      padding: 20px;
+      border-radius: 26px;
+      background: linear-gradient(135deg, rgba(255,255,255,.82), rgba(244,236,216,.68));
+      border: 1px solid rgba(197,155,75,.30);
+      box-shadow: 0 14px 34px rgba(20,30,45,.10);
+    }
+
+    .rpg-hero {
+      width: 112px;
+      height: 112px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      font-size: 3rem;
+      background: radial-gradient(circle, #fff, #f0dfb7);
+      border: 4px solid rgba(197,155,75,.8);
+      box-shadow: 0 12px 30px rgba(40,30,15,.18);
+      animation: heroPulse 2.5s ease-in-out infinite;
+    }
+
+    @keyframes heroPulse {
+      0%,100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+
+    .rpg-opciones,
+    .quiz-opciones {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .rpg-opciones button,
+    .quiz-opciones button {
+      border: 2px solid rgba(197,155,75,.46);
+      background: rgba(255,255,255,.75);
+      color: var(--azul);
+      border-radius: 16px;
+      padding: 12px;
+      text-align: left;
+      box-shadow: 0 8px 18px rgba(40,30,15,.08);
+    }
+
+    .rpg-opciones button:hover,
+    .quiz-opciones button:hover {
+      background: linear-gradient(180deg, #1c3b60, #102746);
+      color: white;
+    }
+
+    .rpg-mensaje {
+      margin-top: 12px;
+      font-weight: 900;
+      color: #7a5a25;
+    }
+
+    .quiz-card {
+      padding: 22px;
+      border-radius: 26px;
+      background: rgba(255,255,255,.76);
+      border: 1px solid rgba(197,155,75,.30);
+      box-shadow: 0 14px 34px rgba(20,30,45,.10);
+    }
+
+    .quiz-card > p:first-child {
+      font-size: 1.18rem;
+      font-weight: 900;
+      color: var(--azul);
+    }
+
+    .detalle-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 15px;
+    }
+
+    .detalle-card {
+      padding: 14px;
+      border-radius: 18px;
+      background: rgba(255,255,255,.65);
+      border-left: 5px solid var(--modal-color, #173252);
+      box-shadow: 0 8px 20px rgba(20,30,45,.08);
+    }
+
+    .detalle-card strong {
+      display: block;
+      color: var(--modal-color, #173252);
+      margin-bottom: 5px;
+    }
+
+    @media (max-width: 760px) {
+      header h1 {
+        font-size: clamp(2rem, 12vw, 3rem);
+        line-height: 1.05;
+      }
+
+      header p {
+        padding: 9px 16px;
+      }
+
+      .tabs-nav {
+        position: relative;
+        top: auto;
+        border-radius: 24px;
+        padding: 12px;
+      }
+
+      .tab-btn {
+        flex: 1 1 42%;
+        padding: 10px 12px;
+      }
+
+      .comparacion-cards,
+      .detalle-grid,
+      .rpg-opciones,
+      .quiz-opciones {
+        grid-template-columns: 1fr;
+      }
+
+      .rpg-box {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+
+      .rpg-hero {
+        margin: auto;
+      }
+
+      .modal-card {
+        padding: 24px;
+      }
+
+      .modal h2 {
+        font-size: clamp(1.75rem, 12vw, 2.5rem);
+      }
+    }
+
+
+/* ========================================================= */
+/* INTEGRACIÓN FINAL: PERSONAJES RENDERIZADOS + MEMORY GAME */
+/* Regla de oro: solo se agrega/mejora, no se elimina la base */
+/* ========================================================= */
+
+.personaje-render{
+  width:100%;
+  height:240px;
+  display:flex;
+  justify-content:center;
+  align-items:flex-end;
+  overflow:hidden;
+  position:relative;
+  margin-bottom:15px;
+  border-radius:22px;
+  background:
+    radial-gradient(circle at 50% 95%, rgba(197,155,75,.25), transparent 48%),
+    linear-gradient(180deg, rgba(255,255,255,.34), rgba(255,255,255,.04));
+}
+
+.render-personaje{
+  width:auto;
+  height:100%;
+  max-width:100%;
+  object-fit:contain;
+  display:block;
+  filter:
+    drop-shadow(0 20px 30px rgba(0,0,0,.35))
+    drop-shadow(0 0 25px rgba(197,155,75,.35));
+  transition:transform .45s ease, filter .45s ease;
+  user-select:none;
+  pointer-events:none;
+}
+
+.extra-card:hover .render-personaje,
+.personaje-card:hover .render-personaje{
+  transform:scale(1.05) translateY(-6px);
+  filter:
+    drop-shadow(0 26px 38px rgba(0,0,0,.42))
+    drop-shadow(0 0 34px rgba(197,155,75,.50));
+}
+
+.extra-card h2,
+.personaje-card h2,
+.titulo-card{
+  line-height:1.05 !important;
+  overflow-wrap:break-word !important;
+  word-break:normal !important;
+  hyphens:auto;
+}
+
+.extra-card h2,
+.personaje-card h2{
+  font-size:clamp(1.8rem, 5vw, 3rem) !important;
+}
+
+.modal-layout{
+  display:grid;
+  grid-template-columns:260px 1fr;
+  gap:28px;
+  align-items:center;
+  margin:10px 0 24px;
+}
+
+.modal-personaje{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:260px;
+  overflow:hidden;
+  border-radius:18px;
+  background:linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,.12));
+}
+
+.modal-personaje img{
+  height:260px;
+  max-width:100%;
+  width:auto;
+  object-fit:contain;
+  filter:
+    drop-shadow(0 20px 30px rgba(0,0,0,.35))
+    drop-shadow(0 0 28px rgba(197,155,75,.35));
+}
+
+.memory-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(120px,1fr));
+  gap:16px;
+  margin-top:25px;
+}
+
+.memory-card{
+  height:120px;
+  border-radius:18px;
+  cursor:pointer;
+  position:relative;
+  transform-style:preserve-3d;
+  transition:transform .5s ease, filter .3s ease;
+}
+
+.memory-card:hover{
+  filter:brightness(1.05);
+}
+
+.memory-card.flip,
+.memory-card.correcta{
+  transform:rotateY(180deg);
+}
+
+.memory-front,
+.memory-back{
+  position:absolute;
+  inset:0;
+  border-radius:24px;
+  backface-visibility:hidden;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  font-weight:900;
+  border:2px solid rgba(197,155,75,.45);
+  box-shadow:0 12px 26px rgba(20,30,45,.13);
+}
+
+.memory-front{
+  background:
+    radial-gradient(circle at 35% 25%, rgba(255,255,255,.20), transparent 40%),
+    linear-gradient(180deg,#18365c,#102746);
+  color:white;
+  font-size:1rem;
+}
+
+.memory-back{
+  background:
+    radial-gradient(circle at 35% 25%, rgba(255,255,255,.96), rgba(245,225,170,.82) 58%, rgba(255,255,255,.88));
+  transform:rotateY(180deg);
+  color:#173252;
+  text-align:center;
+  padding:10px;
+  font-size:2rem;
+}
+
+.memory-card.correcta .memory-back{
+  background:
+    radial-gradient(circle at 35% 25%, rgba(255,255,255,.96), rgba(207,230,196,.92) 58%, rgba(255,255,255,.88));
+  border-color:rgba(61,101,64,.72);
+  box-shadow:0 0 26px rgba(61,101,64,.35);
+}
+
+.memory-status{
+  margin:14px 0 4px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+}
+
+.memory-status span{
+  background:rgba(255,255,255,.72);
+  border:2px solid rgba(197,155,75,.42);
+  border-radius:999px;
+  padding:10px 16px;
+  font-weight:900;
+  color:var(--azul);
+}
+
+@media(max-width:768px){
+
+  .modal-layout{
+    grid-template-columns:1fr;
+  }
+
+  .modal-personaje img{
+    height:210px;
+  }
+
+  .personaje-render{
+    height:190px;
+  }
+
+  .extra-card h2,
+  .personaje-card h2{
+    font-size:2rem !important;
+  }
+
+  .memory-grid{
+    grid-template-columns:repeat(3, minmax(0,1fr));
+    gap:10px;
+  }
+
+  .memory-card{
+    height:92px;
+  }
+
+  .memory-front,
+  .memory-back{
+    border-radius:18px;
+  }
+}
+
+
+/* =============================== */
+/* RENDERIZADO FINAL PARA MÓVIL */
+/* =============================== */
+
+html{
+  overflow-x:hidden;
+}
+
+body{
+  overflow-x:hidden;
+}
+
+.container,
+main,
+section{
+  max-width:100%;
+  overflow-x:hidden;
+}
+
+.memory-grid{
+  grid-template-columns:
+  repeat(auto-fit,minmax(170px,1fr)) !important;
+}
+
+.memory-card{
+  height:110px !important;
+  min-height:110px !important;
+}
+
+.memory-front,
+.memory-back{
+  padding:14px;
+  text-align:center;
+  font-size:1.15rem !important;
+  line-height:1.15;
+  word-break:break-word;
+  overflow-wrap:break-word;
+}
+
+/* TARJETAS GENERALES */
+
+.extra-grid,
+.personajes-grid,
+.curiosidades-grid{
+  display:grid;
+  grid-template-columns:
+  repeat(auto-fit,minmax(300px,1fr));
+  gap:22px;
+}
+
+.extra-card,
+.personaje-card,
+.curiosidad-card{
+  width:100%;
+  box-sizing:border-box;
+}
+
+/* TABLAS RESPONSIVE */
+
+.tabla-comparacion{
+  overflow-x:auto;
+  border-radius:20px;
+}
+
+/* MODALES */
+
+.modal-content{
+  width:min(95vw,1100px) !important;
+  max-height:90vh;
+  overflow:auto;
+  border-radius:28px;
+}
+
+.modal-layout{
+  align-items:start !important;
+}
+
+/* TITULOS */
+
+h1,h2,h3{
+  overflow-wrap:break-word;
+}
+
+/* BOTONES */
+
+button,
+.tab-btn{
+  min-height:48px;
+}
+
+/* TELEFONOS */
+
+@media(max-width:900px){
+
+  .memory-grid{
+    grid-template-columns:
+    repeat(2,minmax(0,1fr)) !important;
+  }
+
+  .memory-card{
+    height:95px !important;
+  }
+
+  .memory-front,
+  .memory-back{
+    font-size:.95rem !important;
+    padding:10px;
+  }
+
+  .extra-grid,
+  .personajes-grid,
+  .curiosidades-grid{
+    grid-template-columns:1fr;
+  }
+
+  .modal-layout{
+    grid-template-columns:1fr !important;
+  }
+
+  .modal-personaje{
+    min-height:200px !important;
+  }
+
+  .modal-personaje img{
+    height:200px !important;
+  }
+
+  .titulo-principal{
+    font-size:clamp(2.5rem,9vw,5rem) !important;
+    text-align:center;
+  }
+
+}
+
+@media(max-width:600px){
+
+  .memory-grid{
+    grid-template-columns:
+    repeat(2,minmax(0,1fr)) !important;
+    gap:10px !important;
+  }
+
+  .memory-card{
+    height:85px !important;
+    border-radius:18px !important;
+  }
+
+  .memory-front,
+  .memory-back{
+    border-radius:18px !important;
+    font-size:.82rem !important;
+    line-height:1.05 !important;
+  }
+
+  .extra-card,
+  .personaje-card,
+  .curiosidad-card{
+    padding:18px !important;
+    border-radius:24px !important;
+  }
+
+  .tab-btn{
+    width:100%;
+  }
+
+  .tabs-nav{
+    display:grid !important;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+  }
+
+}
+
+
+/* ===================================== */
+/* FIX DEFINITIVO PARA MODALES EN MOVIL */
+/* ===================================== */
+
+.modal{
+    padding:20px;
+    overflow-y:auto;
+}
+
+.modal-content{
+    width:min(95vw,1100px);
+    max-height:90vh;
+    overflow-y:auto;
+    overflow-x:hidden;
+    border-radius:28px;
+    position:relative;
+    padding-bottom:120px;
+    scroll-behavior:smooth;
+}
+
+.modal-content::-webkit-scrollbar{
+    width:10px;
+}
+
+.modal-content::-webkit-scrollbar-thumb{
+    background:#c59b4b;
+    border-radius:20px;
+}
+
+.modal-footer{
+    position:sticky;
+    bottom:0;
+    left:0;
+    width:100%;
+    background:
+    linear-gradient(
+    180deg,
+    rgba(255,255,255,0),
+    rgba(255,255,255,.92) 40%
+    );
+    padding-top:20px;
+    padding-bottom:10px;
+    z-index:50;
+}
+
+.modal-footer .nav-btn{
+    margin:6px;
+}
+
+@media(max-width:768px){
+
+    .modal{
+        padding:10px;
+    }
+
+    .modal-content{
+        width:100%;
+        max-height:92vh;
+        border-radius:22px;
+        padding:18px;
+        padding-bottom:130px;
+    }
+
+    .modal-layout{
+        grid-template-columns:1fr !important;
+    }
+
+    .modal-personaje{
+        min-height:180px;
+    }
+
+    .modal-personaje img{
+        height:180px !important;
+    }
+
+    .modal-footer{
+        display:flex;
+        flex-wrap:wrap;
+        justify-content:center;
+        gap:10px;
+    }
+
+    .modal-footer .nav-btn{
+        width:100%;
+        max-width:260px;
+    }
+}
+
+
+/* ===================================== */
+/* FIX EXTRA PARA MODALES LARGOS */
+/* ===================================== */
+
+.modal{
+    align-items:flex-start !important;
+    padding-top:30px !important;
+    padding-bottom:30px !important;
+    overflow-y:auto !important;
+}
+
+.modal-content{
+    margin:auto;
+    height:auto !important;
+    min-height:auto !important;
+    max-height:none !important;
+    overflow:visible !important;
+}
+
+@media(max-width:768px){
+
+    .modal{
+        padding-top:14px !important;
+        padding-bottom:40px !important;
+    }
+
+    .modal-content{
+
+        width:94vw !important;
+
+        max-width:94vw !important;
+
+        height:auto !important;
+
+        min-height:auto !important;
+
+        overflow-y:visible !important;
+
+        padding-bottom:150px !important;
+
+    }
+
+    body.modal-open{
+        overflow:hidden;
+    }
+
+}
+
+
+/* ===================================== */
+/* FIX CUADROS INTERNOS MOCHADOS */
+/* ===================================== */
+
+.impact-card,
+.info-card{
+
+    width:100%;
+
+    min-height:unset !important;
+
+    height:auto !important;
+
+    overflow:visible !important;
+
+    padding:22px;
+
+    border-radius:24px;
+
+    display:flex;
+
+    flex-direction:column;
+
+    justify-content:flex-start;
+
+    gap:10px;
+
+    box-sizing:border-box;
+
+    word-break:break-word;
+
+}
+
+.impact-card p,
+.info-card p{
+
+    overflow:visible !important;
+
+    text-overflow:unset !important;
+
+    white-space:normal !important;
+
+    line-height:1.7;
+
+}
+
+@media(max-width:768px){
+
+    .impact-card,
+    .info-card{
+
+        padding:18px;
+
+        border-radius:20px;
+
+    }
+
+}
+
+/* ============================================= */
+/* PATCH MÓVIL FINAL — máxima compatibilidad     */
+/* ============================================= */
+
+/* Viewport seguro */
+html, body {
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: hidden;
+}
+
+/* Header compacto en móvil */
+@media (max-width: 480px) {
+  header {
+    padding: 22px 14px 16px;
+  }
+  header h1 {
+    font-size: clamp(1.9rem, 10vw, 2.8rem) !important;
+    letter-spacing: 1px;
+    line-height: 1.08;
+  }
+  .ornamento {
+    font-size: .78rem;
+    padding: 5px 12px;
+    letter-spacing: 1px;
+  }
+  header p {
+    font-size: .82rem;
+    padding: 8px 14px;
+  }
+}
+
+/* Nav de pestañas: 2 columnas en móvil pequeño */
+@media (max-width: 480px) {
+  .tabs-nav {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px !important;
+    padding: 10px !important;
+    border-radius: 20px !important;
+    position: relative !important;
+    top: auto !important;
+    margin-bottom: 16px;
+  }
+  .tab-btn {
+    width: 100% !important;
+    font-size: .8rem !important;
+    padding: 10px 6px !important;
+    min-height: 44px !important;
+    border-radius: 14px !important;
+  }
+}
+
+/* Contenedor principal */
+@media (max-width: 600px) {
+  .container {
+    width: 97% !important;
+    margin: 0 auto 36px !important;
+  }
+  .mapa {
+    padding: 16px 14px !important;
+    border-radius: 20px !important;
+  }
+}
+
+/* Tarjetas de corrientes: 1 columna */
+@media (max-width: 700px) {
+  .corrientes {
+    grid-template-columns: 1fr !important;
+  }
+  .card {
+    min-height: auto !important;
+    padding: 18px 16px !important;
+    border-radius: 20px !important;
+  }
+  .personaje-render {
+    height: 160px !important;
+  }
+  .titulo-card {
+    font-size: 1.5rem !important;
+  }
+}
+
+/* Secciones / bloques */
+@media (max-width: 600px) {
+  .bloque {
+    padding: 16px !important;
+    border-radius: 16px !important;
+  }
+  .bloque h2 {
+    font-size: 1.1rem !important;
+  }
+  .comparaciones {
+    grid-template-columns: 1fr !important;
+  }
+  .timeline {
+    flex-direction: column !important;
+  }
+  .causa {
+    flex-direction: column !important;
+    align-items: center;
+    gap: 8px;
+  }
+  .flecha {
+    transform: rotate(90deg);
+    display: inline-block;
+  }
+  .pill {
+    text-align: center;
+    width: 100%;
+    max-width: 260px;
+  }
+}
+
+/* Modal en móvil */
+@media (max-width: 600px) {
+  .modal {
+    padding: 10px !important;
+    padding-top: 12px !important;
+    padding-bottom: 20px !important;
+    align-items: flex-start !important;
+    overflow-y: auto !important;
+  }
+  .modal-card {
+    width: 100% !important;
+    padding: 18px 14px !important;
+    border-radius: 20px !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  .modal h2 {
+    font-size: 1.6rem !important;
+  }
+  .modal-top {
+    flex-direction: column !important;
+    gap: 12px !important;
+  }
+  .modal-icon {
+    width: 80px !important;
+    height: 80px !important;
+    flex: 0 0 80px !important;
+    font-size: 1.2rem !important;
+  }
+  .modal-layout {
+    grid-template-columns: 1fr !important;
+  }
+  .modal-personaje img {
+    height: 160px !important;
+  }
+  .diff-grid, .impact-grid, .timeline-pro, .causa-pro {
+    grid-template-columns: 1fr !important;
+  }
+  .time-arrow, .mega-arrow {
+    transform: rotate(90deg);
+  }
+  .similitudes-grid {
+    grid-template-columns: 1fr !important;
+  }
+  .detalle-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* Extra cards: 1 columna */
+@media (max-width: 700px) {
+  .extra-grid {
+    grid-template-columns: 1fr !important;
+  }
+  .extra-card {
+    padding: 16px !important;
+  }
+  .tabla-pro {
+    grid-template-columns: 1fr !important;
+    overflow-x: auto !important;
+    display: block !important;
+  }
+  .tabla-comparacion {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* Personajes y curiosidades */
+@media (max-width: 700px) {
+  .personajes-grid,
+  .curio-list {
+    grid-template-columns: 1fr !important;
+  }
+  .comparacion-cards {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* Pares / juegos */
+@media (max-width: 600px) {
+  .pares-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 10px !important;
+  }
+  .par-card {
+    min-height: 72px !important;
+    font-size: .85rem !important;
+    padding: 10px !important;
+    border-radius: 14px !important;
+  }
+  .rpg-box {
+    grid-template-columns: 1fr !important;
+    text-align: center;
+  }
+  .rpg-hero {
+    margin: 0 auto !important;
+    width: 88px !important;
+    height: 88px !important;
+  }
+  .rpg-opciones,
+  .quiz-opciones {
+    grid-template-columns: 1fr !important;
+  }
+  .juegos-menu {
+    flex-direction: column !important;
+    align-items: stretch;
+  }
+  .juego-btn {
+    width: 100% !important;
+    text-align: center;
+  }
+  .game-header {
+    flex-direction: column !important;
+    gap: 10px;
+  }
+}
+
+/* Memory game */
+@media (max-width: 480px) {
+  .memory-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 8px !important;
+  }
+  .memory-card {
+    height: 76px !important;
+    min-height: 76px !important;
+  }
+  .memory-front,
+  .memory-back {
+    font-size: .75rem !important;
+    padding: 8px !important;
+    border-radius: 14px !important;
+  }
+  .memory-status {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+}
+
+/* Logo CBTIS oculto en móvil muy pequeño */
+@media (max-width: 380px) {
+  .logo-cbtis45 {
+    display: none !important;
+  }
+}
+
+/* Touch targets mínimos 44px */
+button, .tab-btn, .juego-btn, .par-card, .card, .bloque, .extra-card {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Scroll suave */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Botones de cierre de modal más grandes en táctil */
+.nav-btn {
+  min-height: 48px !important;
+  padding: 12px 20px !important;
+}
+
+</style>
+</head>
+<body>
+  <div class="fondo-animado"></div>
+
+  <div class="logo-cbtis45" aria-label="Logo CBTIS 45">
+    <img src="./assets/cbtis45.png" alt="CBTIS 45" onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';">
+    <div class="logo-text" style="display:none;"><span>CBTIS</span><strong>45</strong></div>
+  </div>
+  <div class="spark-layer" id="sparkLayer"></div>
+  <div class="toast" id="toast">✨ Cuadro abierto</div>
+
+  <header>
+    <div class="ornamento">Mapa conceptual interactivo</div>
+    <h1>Reforma Protestante</h1>
+    <p>Tres corrientes que transformaron la historia de Europa</p>
+  </header>
+
+  <nav class="tabs-nav" aria-label="Navegación principal">
+    <button class="tab-btn activo" onclick="mostrarPestana('inicio', this)">🏛 Inicio</button>
+    <button class="tab-btn" onclick="mostrarPestana('corrientesTab', this)">📖 Corrientes</button>
+    <button class="tab-btn" onclick="mostrarPestana('comparacionTab', this)">⚔ Comparación</button>
+    <button class="tab-btn" onclick="mostrarPestana('personajesTab', this)">📜 Personajes</button>
+    <button class="tab-btn" onclick="mostrarPestana('curiosidadesTab', this)">💡 Curiosidades</button>
+    <button class="tab-btn" onclick="mostrarPestana('juegosTab', this)">🎮 Minijuegos</button>
+  </nav>
+
+  <main class="container">
+    <section id="inicio" class="mapa tab-pane activa">
+      <p class="instruccion">Haz clic en cada cuadro para abrirlo como diapositiva elegante.</p>
+
+      <div class="corrientes">
+        <article class="card" onclick="abrir('luteranismo', event)" style="--color:#253f66; --color-oscuro:#14223a; --color-suave:#9aabc4; --color-fondo:#e8eef6;">
+          <div class="personaje-render"><img src="assets/personajes/lutero.png" class="render-personaje" alt="Martín Lutero"></div>
+          <div class="persona"><div class="retrato marco-museo sello-lutero"><span class="seal-icon">✝️</span></div><div><span class="etiqueta">Corriente A</span><h2 class="titulo-card">Luteranismo</h2></div></div>
+          <p class="dato"><strong>Fundador:</strong> Martín Lutero</p><p class="dato"><strong>País de origen:</strong> Alemania</p><p class="dato"><strong>Año:</strong> 1517</p>
+          <p class="dato"><strong>Ideas principales:</strong></p><ul><li>Salvación por la fe.</li><li>La Biblia es la única autoridad.</li><li>Rechazo a las indulgencias.</li><li>Sacerdocio universal de los creyentes.</li></ul>
+        </article>
+
+        <article class="card" onclick="abrir('calvinismo', event)" style="--color:#3d6540; --color-oscuro:#17371d; --color-suave:#99b69b; --color-fondo:#eaf3ea;">
+          <div class="personaje-render"><img src="assets/personajes/calvino.png" class="render-personaje" alt="Juan Calvino"></div>
+          <div class="persona"><div class="retrato marco-museo sello-calvino"><span class="seal-icon">📖</span></div><div><span class="etiqueta">Corriente B</span><h2 class="titulo-card">Calvinismo</h2></div></div>
+          <p class="dato"><strong>Fundador:</strong> Juan Calvino</p><p class="dato"><strong>País de origen:</strong> Suiza</p><p class="dato"><strong>Año:</strong> 1530 aprox.</p>
+          <p class="dato"><strong>Ideas principales:</strong></p><ul><li>Predestinación.</li><li>Soberanía absoluta de Dios.</li><li>Vida disciplinada y trabajo como vocación.</li><li>Iglesia austera y organizada.</li></ul>
+        </article>
+
+        <article class="card" onclick="abrir('anglicanismo', event)" style="--color:#b07a25; --color-oscuro:#63410f; --color-suave:#d7bd83; --color-fondo:#fbf2df;">
+          <div class="personaje-render"><img src="assets/personajes/enrique.png" class="render-personaje" alt="Enrique VIII"></div>
+          <div class="persona"><div class="retrato marco-museo sello-anglicano"><span class="seal-icon">👑</span></div><div><span class="etiqueta">Corriente C</span><h2 class="titulo-card">Anglicanismo</h2></div></div>
+          <p class="dato"><strong>Fundador:</strong> Enrique VIII</p><p class="dato"><strong>País de origen:</strong> Inglaterra</p><p class="dato"><strong>Año:</strong> 1534</p>
+          <p class="dato"><strong>Ideas principales:</strong></p><ul><li>Separación de la Iglesia católica de Roma.</li><li>El rey es jefe de la iglesia.</li><li>Mezcla de prácticas católicas y protestantes.</li></ul>
+        </article>
+      </div>
+
+      <div class="secciones">
+        <article class="bloque" onclick="abrir('similitudes', event)"><h2>Similitudes entre corrientes</h2><ul><li>Todas surgieron como respuesta a los abusos de la Iglesia católica.</li><li>Buscan una reforma religiosa basada en la Biblia.</li><li>Promueven una relación personal con Dios.</li></ul></article>
+        <article class="bloque" onclick="abrir('diferencias', event)"><h2>Diferencias clave</h2><div class="comparaciones"><div class="mini"><strong>A vs B:</strong><br>Lutero: salvación por la fe.<br>Calvino: predestinación.</div><div class="mini"><strong>A vs C:</strong><br>Lutero: cambio religioso.<br>Anglicanismo: cambio político.</div><div class="mini"><strong>B vs C:</strong><br>Calvino: vida estricta.<br>Anglicanismo: mezcla de creencias.</div></div></article>
+        <article class="bloque" onclick="abrir('linea', event)"><h2>Relación histórica: línea del tiempo</h2><div class="timeline"><div class="momento"><span class="year">1517</span><br>Martín Lutero publica sus 95 tesis.</div><div class="momento"><span class="year">1530</span><br>Juan Calvino desarrolla sus ideas en Suiza.</div><div class="momento"><span class="year">1534</span><br>Enrique VIII funda la Iglesia anglicana.</div></div></article>
+        <article class="bloque" onclick="abrir('impacto', event)"><h2>Impacto histórico</h2><ul><li>División de la Iglesia cristiana en diferentes denominaciones.</li><li>Conflictos religiosos en Europa.</li><li>Cambios políticos y económicos.</li><li>Mayor énfasis en la educación y lectura de la Biblia.</li></ul></article>
+        <article class="bloque" onclick="abrir('causa', event)"><h2>Causa → Consecuencia</h2><div class="causa"><span class="pill">Abusos en la Iglesia</span><span class="flecha">→</span><span class="pill">Reforma Protestante</span><span class="flecha">→</span><span class="pill">Cambios religiosos, políticos y sociales</span></div></article>
+      </div>
+    </section>
+
+    <section id="corrientesTab" class="mapa tab-pane">
+      <p class="instruccion">Explora cada corriente con más contexto histórico y elementos clave.</p>
+      <div class="extra-grid">
+        <article class="extra-card azul clickable-card" onclick="abrir('detalleLutero', event)">
+          <div class="personaje-render"><img src="assets/personajes/lutero.png" class="render-personaje" alt="Martín Lutero"></div>
+          <div class="extra-icon">✝️</div>
+          <h2>Luteranismo</h2>
+          <p>Fue el inicio de la Reforma Protestante. Martín Lutero criticó los abusos de la Iglesia, especialmente la venta de indulgencias, y defendió que la salvación se alcanza por la fe.</p>
+          <ul>
+            <li><strong>Clave:</strong> salvación por la fe.</li>
+            <li><strong>Texto central:</strong> la Biblia.</li>
+            <li><strong>Impacto:</strong> abrió paso a otras reformas.</li>
+          </ul>
+        </article>
+
+        <article class="extra-card verde clickable-card" onclick="abrir('detalleCalvino', event)">
+          <div class="personaje-render"><img src="assets/personajes/calvino.png" class="render-personaje" alt="Juan Calvino"></div>
+          <div class="extra-icon">📖</div>
+          <h2>Calvinismo</h2>
+          <p>Desarrollado por Juan Calvino, profundizó la Reforma con una visión más estricta y organizada. Destacó la predestinación, la disciplina moral y la soberanía absoluta de Dios.</p>
+          <ul>
+            <li><strong>Clave:</strong> predestinación.</li>
+            <li><strong>Valores:</strong> orden, disciplina y trabajo.</li>
+            <li><strong>Impacto:</strong> influyó en Suiza, Francia, Países Bajos y Escocia.</li>
+          </ul>
+        </article>
+
+        <article class="extra-card dorado clickable-card" onclick="abrir('detalleAnglicanismo', event)">
+          <div class="personaje-render"><img src="assets/personajes/enrique.png" class="render-personaje" alt="Enrique VIII"></div>
+          <div class="extra-icon">👑</div>
+          <h2>Anglicanismo</h2>
+          <p>Surgió en Inglaterra cuando Enrique VIII rompió con Roma. A diferencia de otras corrientes, su origen fue principalmente político, aunque también produjo cambios religiosos.</p>
+          <ul>
+            <li><strong>Clave:</strong> separación de Roma.</li>
+            <li><strong>Líder:</strong> el rey como jefe de la Iglesia.</li>
+            <li><strong>Impacto:</strong> fortaleció el poder político inglés.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    
+    <section id="comparacionTab" class="mapa tab-pane">
+      <p class="instruccion">Comparación ampliada entre las tres corrientes, diseñada en tarjetas para verse mejor en teléfono.</p>
+
+      <div class="comparacion-cards">
+        <article class="comp-card" onclick="abrir('compOrigen', event)">
+          <span>📍</span>
+          <h3>Origen</h3>
+          <p><b>Luteranismo:</b> Alemania, 1517.</p>
+          <p><b>Calvinismo:</b> Suiza, 1530 aprox.</p>
+          <p><b>Anglicanismo:</b> Inglaterra, 1534.</p>
+        </article>
+
+        <article class="comp-card" onclick="abrir('compMotivo', event)">
+          <span>🔥</span>
+          <h3>Motivo principal</h3>
+          <p>Lutero critica abusos religiosos; Calvino organiza una doctrina estricta; Enrique VIII rompe con Roma por razones políticas.</p>
+        </article>
+
+        <article class="comp-card" onclick="abrir('compSalvacion', event)">
+          <span>✝️</span>
+          <h3>Salvación</h3>
+          <p><b>Luteranismo:</b> fe.</p>
+          <p><b>Calvinismo:</b> predestinación.</p>
+          <p><b>Anglicanismo:</b> mezcla doctrinal entre tradición católica y protestante.</p>
+        </article>
+
+        <article class="comp-card" onclick="abrir('compAutoridad', event)">
+          <span>⚖️</span>
+          <h3>Autoridad</h3>
+          <p>Luteranismo y calvinismo dan más peso a la Biblia; el anglicanismo coloca al rey como cabeza de la Iglesia inglesa.</p>
+        </article>
+
+        <article class="comp-card" onclick="abrir('compPaises', event)">
+          <span>🌍</span>
+          <h3>Países involucrados</h3>
+          <p>Alemania inició el movimiento, Suiza lo organizó con fuerza doctrinal e Inglaterra lo transformó en una ruptura política.</p>
+        </article>
+
+        <article class="comp-card" onclick="abrir('compVida', event)">
+          <span>🏛️</span>
+          <h3>Forma de vida</h3>
+          <p>El calvinismo fue más estricto; el luteranismo más centrado en la fe; el anglicanismo más ligado al orden político inglés.</p>
+        </article>
+      </div>
+    </section>
+
+
+    <section id="personajesTab" class="mapa tab-pane">
+      <p class="instruccion">Personajes clave de la Reforma Protestante.</p>
+      <div class="extra-grid">
+        <article class="personaje-card clickable-card" onclick="abrir('personajeLutero', event)">
+          <div class="personaje-render"><img src="assets/personajes/lutero.png" class="render-personaje" alt="Martín Lutero"></div>
+          <div class="extra-icon">✝️</div>
+          <h2>Martín Lutero</h2>
+          <p>Monje alemán que inició la Reforma con sus 95 tesis. Defendió la salvación por la fe y la Biblia como máxima autoridad religiosa.</p>
+          <blockquote>“Mi conciencia está cautiva de la palabra de Dios.”</blockquote>
+        </article>
+
+        <article class="personaje-card clickable-card" onclick="abrir('personajeCalvino', event)">
+          <div class="personaje-render"><img src="assets/personajes/calvino.png" class="render-personaje" alt="Juan Calvino"></div>
+          <div class="extra-icon">📖</div>
+          <h2>Juan Calvino</h2>
+          <p>Teólogo reformador que impulsó una comunidad religiosa disciplinada en Ginebra. Su pensamiento influyó en la ética del trabajo y la organización social.</p>
+          <blockquote>“El conocimiento de Dios transforma la vida.”</blockquote>
+        </article>
+
+        <article class="personaje-card clickable-card" onclick="abrir('personajeEnrique', event)">
+          <div class="personaje-render"><img src="assets/personajes/enrique.png" class="render-personaje" alt="Enrique VIII"></div>
+          <div class="extra-icon">👑</div>
+          <h2>Enrique VIII</h2>
+          <p>Rey de Inglaterra que rompió con la Iglesia católica romana y fundó la Iglesia anglicana, uniendo religión y poder político.</p>
+          <blockquote>“El poder religioso también podía convertirse en poder político.”</blockquote>
+        </article>
+
+        <article class="personaje-card clickable-card" onclick="abrir('personajePapa', event)">
+          <div class="extra-icon">⛪</div>
+          <h2>León X</h2>
+          <p>Papa de la Iglesia católica durante el inicio de la Reforma. Su época estuvo marcada por tensiones religiosas y críticas a las indulgencias.</p>
+          <blockquote>Representa la autoridad católica contra la que reaccionaron los reformadores.</blockquote>
+        </article>
+
+        <article class="personaje-card clickable-card" onclick="abrir('personajeGinebra', event)">
+          <div class="extra-icon">🏙️</div>
+          <h2>Ginebra</h2>
+          <p>Ciudad clave para el desarrollo del calvinismo. Se volvió un centro religioso, moral y político de la Reforma.</p>
+          <blockquote>Una ciudad puede convertirse en símbolo de una corriente.</blockquote>
+        </article>
+
+        <article class="personaje-card clickable-card" onclick="abrir('personajeImprenta', event)">
+          <div class="extra-icon">🖨️</div>
+          <h2>Imprenta</h2>
+          <p>La imprenta ayudó a difundir ideas reformistas, Biblias traducidas y escritos religiosos por toda Europa.</p>
+          <blockquote>Sin difusión, las ideas no se convierten en movimientos.</blockquote>
+        </article>
+      </div>
+    </section>
+
+    
+    <section id="curiosidadesTab" class="mapa tab-pane">
+      <p class="instruccion">Datos curiosos, frases y recursos rápidos para enriquecer la exposición. Haz clic en cada cuadro para verlo expandido.</p>
+      <div class="curio-list">
+        <article class="clickable-card" onclick="abrir('curioBiblia', event)"><span>📜</span><p>Lutero tradujo la Biblia al alemán, ayudando a que más personas pudieran leerla.</p></article>
+        <article class="clickable-card" onclick="abrir('curioGinebra', event)"><span>🏙️</span><p>Ginebra se convirtió en un centro muy importante del calvinismo.</p></article>
+        <article class="clickable-card" onclick="abrir('curioPolitica', event)"><span>👑</span><p>El anglicanismo mostró que la Reforma también fue política, no solo religiosa.</p></article>
+        <article class="clickable-card" onclick="abrir('curioEducacion', event)"><span>📚</span><p>La Reforma impulsó la educación porque leer la Biblia se volvió más importante.</p></article>
+        <article class="clickable-card" onclick="abrir('curioEuropa', event)"><span>🌍</span><p>Europa quedó dividida en territorios católicos y protestantes.</p></article>
+        <article class="clickable-card" onclick="abrir('curioImprenta', event)"><span>🖨️</span><p>La imprenta permitió que las ideas reformistas circularan con más rapidez.</p></article>
+        <article class="clickable-card" onclick="abrir('curioFraseLutero', event)"><span>💬</span><p>Frase clave: “Mi conciencia está cautiva de la palabra de Dios.”</p></article>
+        <article class="clickable-card" onclick="abrir('curioFraseExpo', event)"><span>🎤</span><p>Frase para cerrar exposición: la Reforma transformó religión, política y educación.</p></article>
+      </div>
+    </section>
+
+
+    
+    <section id="juegosTab" class="mapa tab-pane">
+      <p class="instruccion">Minijuegos interactivos para repasar la Reforma Protestante de forma dinámica.</p>
+
+      <div class="juegos-menu">
+        <button class="juego-btn activo" onclick="mostrarJuego('juegoPares', this)">🧩 Pares</button>
+        <button class="juego-btn" onclick="mostrarJuego('juegoRpg', this)">🛡️ Misión RPG</button>
+        <button class="juego-btn" onclick="mostrarJuego('juegoQuiz', this)">⚡ Reto rápido</button>
+      </div>
+
+      
+      <div id="juegoPares" class="juego-panel activo">
+        <div class="game-header">
+          <div>
+            <h2>🎴 Memoria histórica</h2>
+            <p>Destapa dos cartas. Si coinciden, se quedan iluminadas. Repasa símbolos clave de la Reforma.</p>
+          </div>
+          <div class="memory-status">
+            <span>Aciertos: <strong id="memoryScore">0</strong>/6</span>
+            <button class="reiniciar-pares" onclick="reiniciarMemoryGame()">Reiniciar cartas</button>
+          </div>
+        </div>
+        <div class="memory-grid" id="memoryGrid"></div>
+      </div>
+
+      <div id="juegoRpg" class="juego-panel">
+        <div class="game-header">
+          <div>
+            <h2>🛡️ Misión RPG: Defiende la Reforma</h2>
+            <p>Elige la respuesta correcta para avanzar por el camino histórico.</p>
+          </div>
+          <div class="rpg-estado">Nivel <strong id="rpgNivel">1</strong>/5 · ⭐ <strong id="rpgPuntos">0</strong></div>
+        </div>
+
+        <div class="rpg-box">
+          <div class="rpg-hero">🧙‍♂️</div>
+          <div class="rpg-content">
+            <h3 id="rpgTitulo">Misión 1</h3>
+            <p id="rpgPregunta">Pregunta del reto.</p>
+            <div id="rpgOpciones" class="rpg-opciones"></div>
+            <p id="rpgMensaje" class="rpg-mensaje"></p>
+          </div>
+        </div>
+        <button class="reiniciar-pares" onclick="reiniciarRpg()">Reiniciar misión</button>
+      </div>
+
+      <div id="juegoQuiz" class="juego-panel">
+        <div class="game-header">
+          <div>
+            <h2>⚡ Reto rápido</h2>
+            <p>Contesta rápido para comprobar si entendiste las corrientes.</p>
+          </div>
+          <div class="rpg-estado">Puntos: <strong id="quizPuntos">0</strong></div>
+        </div>
+
+        <div class="quiz-card">
+          <p id="quizPregunta">Pregunta</p>
+          <div id="quizOpciones" class="quiz-opciones"></div>
+          <p id="quizMensaje" class="rpg-mensaje"></p>
+        </div>
+        <button class="reiniciar-pares" onclick="nuevaPreguntaQuiz()">Nueva pregunta</button>
+      </div>
+    </section>
+
+
+  </main>
+
+
+  <footer class="creditos">
+    <div class="linea-footer"></div>
+    <p>Proyecto interactivo elaborado por <strong>Héctor · Julia · Julio</strong></p>
+    <span>CBTIS 45 · Programación</span>
+  </footer>
+
+  <div id="modal" class="modal" onclick="cerrarSiFondo(event)">
+    <section id="modalCard" class="modal-card">
+      <div id="contenidoModal"></div>
+      <div class="botones"><button onclick="anterior(event)">← Anterior</button><button class="cerrar" onclick="cerrar()">Cerrar</button><button onclick="siguiente(event)">Siguiente →</button></div>
+    </section>
+  </div>
+
+  <script>
+    const orden = ["luteranismo", "calvinismo", "anglicanismo", "similitudes", "diferencias", "linea", "impacto", "causa"];
+    let actual = 0;
+
+    const datos = {
+      luteranismo:{color:"#253f66",bg:"#e8eef6",icono:"✝️",titulo:"Luteranismo",html:`<div class="modal-layout"><div class="modal-personaje"><img src="assets/personajes/lutero.png" alt="Martín Lutero"></div><div><p><strong>Corriente A</strong></p><h3>Datos principales</h3><p><strong>Fundador:</strong> Martín Lutero</p><p><strong>País de origen:</strong> Alemania</p><p><strong>Año:</strong> 1517</p><h3>Ideas principales</h3><ul><li>✝️ <strong>Sola fide:</strong> la salvación se alcanza por la fe.</li><li>📖 <strong>Sola scriptura:</strong> la Biblia es la máxima autoridad.</li><li>💰 Rechazo a las indulgencias y abusos de la Iglesia.</li><li>🕊️ Sacerdocio universal de los creyentes.</li></ul><h3>Elemento clave</h3><p>Su crítica inició con las <strong>95 tesis</strong>, lo que impulsó la Reforma Protestante en Europa.</p>`},
+      calvinismo:{color:"#3d6540",bg:"#eaf3ea",icono:"📖",titulo:"Calvinismo",html:`<div class="modal-layout"><div class="modal-personaje"><img src="assets/personajes/calvino.png" alt="Juan Calvino"></div><div><p><strong>Corriente B</strong></p><h3>Datos principales</h3><p><strong>Fundador:</strong> Juan Calvino</p><p><strong>País de origen:</strong> Suiza</p><p><strong>Año:</strong> 1530 aprox.</p><h3>Ideas principales</h3><ul><li>📜 <strong>Predestinación:</strong> Dios ya conoce el destino de las almas.</li><li>👑 Soberanía absoluta de Dios.</li><li>⚒️ Vida disciplinada y trabajo como vocación.</li><li>⛪ Iglesia austera, ordenada y estricta.</li></ul><h3>Elemento clave</h3><p>El calvinismo influyó en comunidades religiosas con fuerte disciplina moral y social.</p>`},
+      anglicanismo:{color:"#b07a25",bg:"#fbf2df",icono:"👑",titulo:"Anglicanismo",html:`<div class="modal-layout"><div class="modal-personaje"><img src="assets/personajes/enrique.png" alt="Enrique VIII"></div><div><p><strong>Corriente C</strong></p><h3>Datos principales</h3><p><strong>Fundador:</strong> Enrique VIII</p><p><strong>País de origen:</strong> Inglaterra</p><p><strong>Año:</strong> 1534</p><h3>Ideas principales</h3><ul><li>👑 Separación de la Iglesia católica de Roma.</li><li>🏰 El rey se convierte en jefe de la Iglesia.</li><li>⛪ Mezcla de prácticas católicas y protestantes.</li><li>⚖️ Su origen tuvo una fuerte causa política.</li></ul><h3>Elemento clave</h3><p>El anglicanismo muestra cómo la Reforma también transformó el poder político de los reinos.</p>`},
+      similitudes:{color:"#6b4b8a",bg:"#f1ecf8",icono:"🤝",titulo:"Similitudes entre corrientes",html:`<div class="similitudes-grid"><div class="sim-card"><span>⛪</span><strong>Origen común</strong><p>Surgieron como respuesta a los abusos de la Iglesia católica, especialmente la venta de indulgencias.</p></div><div class="sim-card"><span>📖</span><strong>Base bíblica</strong><p>Le dieron gran importancia a la Biblia como guía religiosa y moral para los creyentes.</p></div><div class="sim-card"><span>🕊️</span><strong>Relación con Dios</strong><p>Promovieron una relación más directa y personal entre el creyente y Dios.</p></div><div class="sim-card"><span>🔄</span><strong>Cambio religioso</strong><p>Las tres buscaban reformar la forma de practicar y organizar el cristianismo.</p></div><div class="sim-card"><span>🌍</span><strong>Impacto europeo</strong><p>Transformaron la religión, la política, la educación y la sociedad en Europa.</p></div><div class="sim-card"><span>⚔️</span><strong>Conflictos</strong><p>Sus ideas provocaron tensiones con la Iglesia católica y conflictos religiosos.</p></div></div>`},
+      diferencias:{color:"#173252",bg:"#edf3f8",icono:"⚖️",titulo:"Diferencias clave",html:`<div class="diff-grid"><div class="diff-card"><span>✝️ vs 📖</span><strong>A vs B</strong><p><b>Luteranismo:</b> defiende la salvación por la fe.</p><p><b>Calvinismo:</b> enfatiza la predestinación.</p></div><div class="diff-card"><span>✝️ vs 👑</span><strong>A vs C</strong><p><b>Luteranismo:</b> nace como crítica religiosa.</p><p><b>Anglicanismo:</b> surge por una decisión política del rey.</p></div><div class="diff-card"><span>📖 vs 👑</span><strong>B vs C</strong><p><b>Calvinismo:</b> vida estricta, disciplina y trabajo.</p><p><b>Anglicanismo:</b> combina prácticas católicas y protestantes.</p></div></div><div class="idea-final"><b>Idea clave:</b> Aunque las tres pertenecen a la Reforma Protestante, cada una tuvo un origen y una forma distinta de organizar la fe.</div>`},
+      linea:{color:"#2f6f73",bg:"#e8f4f3",icono:"⏳",titulo:"Relación histórica",html:`<div class="timeline-pro"><div class="time-card"><span>1517</span><strong>Inicio luterano</strong><p>Martín Lutero publica sus 95 tesis en Alemania y cuestiona abusos de la Iglesia.</p></div><div class="time-arrow">→</div><div class="time-card"><span>1530</span><strong>Expansión calvinista</strong><p>Juan Calvino desarrolla sus ideas en Suiza, con énfasis en disciplina y predestinación.</p></div><div class="time-arrow">→</div><div class="time-card"><span>1534</span><strong>Ruptura inglesa</strong><p>Enrique VIII funda la Iglesia anglicana en Inglaterra y separa al reino de Roma.</p></div></div><div class="idea-final"><b>Primero</b> surge el luteranismo, <b>después</b> el calvinismo y <b>finalmente</b> el anglicanismo.</div>`},
+      impacto:{color:"#5d4636",bg:"#f3eee9",icono:"🌍",titulo:"Impacto histórico",html:`<div class="impact-grid"><div class="impact-card"><span>⛪</span><strong>Religión</strong><p>Se dividió la Iglesia cristiana en diferentes denominaciones protestantes.</p></div><div class="impact-card"><span>⚔️</span><strong>Conflictos</strong><p>Provocó tensiones y guerras religiosas en distintas regiones de Europa.</p></div><div class="impact-card"><span>👑</span><strong>Política</strong><p>Los reyes y gobiernos ganaron más poder frente a la autoridad del Papa.</p></div><div class="impact-card"><span>📚</span><strong>Educación</strong><p>Aumentó la importancia de leer la Biblia, estudiar y traducir textos religiosos.</p></div><div class="impact-card"><span>💼</span><strong>Economía</strong><p>En algunas zonas se valoró más el trabajo, la disciplina y la responsabilidad individual.</p></div><div class="impact-card"><span>🌍</span><strong>Europa</strong><p>Transformó la cultura, la sociedad y la organización religiosa del continente.</p></div></div>`},
+      causa:{color:"#8a5b22",bg:"#fbf2df",icono:"🔁",titulo:"Causa → Consecuencia",html:`<div class="causa-pro"><div class="causa-card"><span>💰</span><strong>Abusos en la Iglesia</strong><p>La venta de indulgencias y la corrupción generaron inconformidad.</p></div><div class="mega-arrow">→</div><div class="causa-card"><span>✝️</span><strong>Reforma Protestante</strong><p>Lutero, Calvino y Enrique VIII impulsaron nuevas formas de cristianismo.</p></div><div class="mega-arrow">→</div><div class="causa-card"><span>🌍</span><strong>Cambios europeos</strong><p>Europa vivió transformaciones religiosas, políticas, sociales y culturales.</p></div></div><div class="idea-final"><b>Conector clave:</b> Los abusos causaron críticas; por eso surgió la Reforma, y como consecuencia cambió Europa.</div>`}
+,
+      detalleLutero:{color:"#253f66",bg:"#e8eef6",icono:"✝️",titulo:"Luteranismo ampliado",html:`<div class="modal-layout"><div class="modal-personaje"><img src="assets/personajes/lutero.png" alt="Martín Lutero"></div><div><div class="detalle-grid"><div class="detalle-card"><strong>Contexto</strong><p>Nació por críticas a abusos religiosos, especialmente las indulgencias.</p></div><div class="detalle-card"><strong>Idea central</strong><p>La salvación depende de la fe y no de pagar o comprar perdón.</p></div><div class="detalle-card"><strong>Recurso clave</strong><p>Las 95 tesis fueron el símbolo del inicio de la Reforma.</p></div><div class="detalle-card"><strong>Impacto</strong><p>Impulsó nuevas iglesias protestantes y cambios educativos.</p></div></div>`},
+      detalleCalvino:{color:"#3d6540",bg:"#eaf3ea",icono:"📖",titulo:"Calvinismo ampliado",html:`<div class="modal-layout"><div class="modal-personaje"><img src="assets/personajes/calvino.png" alt="Juan Calvino"></div><div><div class="detalle-grid"><div class="detalle-card"><strong>Contexto</strong><p>Se desarrolló en Suiza y tuvo gran influencia en Ginebra.</p></div><div class="detalle-card"><strong>Idea central</strong><p>La predestinación y la soberanía absoluta de Dios.</p></div><div class="detalle-card"><strong>Vida social</strong><p>Promovió disciplina, trabajo, austeridad y orden moral.</p></div><div class="detalle-card"><strong>Impacto</strong><p>Influyó en Francia, Países Bajos, Escocia y comunidades reformadas.</p></div></div>`},
+      detalleAnglicanismo:{color:"#b07a25",bg:"#fbf2df",icono:"👑",titulo:"Anglicanismo ampliado",html:`<div class="modal-layout"><div class="modal-personaje"><img src="assets/personajes/enrique.png" alt="Enrique VIII"></div><div><div class="detalle-grid"><div class="detalle-card"><strong>Contexto</strong><p>Surgió cuando Enrique VIII rompió con la autoridad del Papa.</p></div><div class="detalle-card"><strong>Idea central</strong><p>El rey quedó como cabeza de la Iglesia en Inglaterra.</p></div><div class="detalle-card"><strong>Carácter</strong><p>Conservó elementos católicos y adoptó rasgos protestantes.</p></div><div class="detalle-card"><strong>Impacto</strong><p>Unió religión y política en el Estado inglés.</p></div></div>`},
+
+      personajeLutero:{color:"#253f66",bg:"#e8eef6",icono:"✝️",titulo:"Martín Lutero",html:`<div class="modal-layout"><div class="modal-personaje"><img src="assets/personajes/lutero.png" alt="Martín Lutero"></div><div><p>Monje alemán que inició la Reforma Protestante en 1517. Su crítica a las indulgencias cuestionó el poder religioso de su época.</p><div class="quote">“Mi conciencia está cautiva de la palabra de Dios.”</div><h3>Importancia</h3><ul><li>Impulsó el luteranismo.</li><li>Defendió la Biblia como máxima autoridad.</li><li>Ayudó a cambiar la relación entre creyentes e Iglesia.</li></ul>`},
+      personajeCalvino:{color:"#3d6540",bg:"#eaf3ea",icono:"📖",titulo:"Juan Calvino",html:`<div class="modal-layout"><div class="modal-personaje"><img src="assets/personajes/calvino.png" alt="Juan Calvino"></div><div><p>Teólogo reformador que organizó una corriente estricta basada en la predestinación y la soberanía de Dios.</p><div class="quote">“El conocimiento de Dios transforma la vida.”</div><h3>Importancia</h3><ul><li>Consolidó el calvinismo en Ginebra.</li><li>Defendió la disciplina moral.</li><li>Influyó en la cultura del trabajo.</li></ul>`},
+      personajeEnrique:{color:"#b07a25",bg:"#fbf2df",icono:"👑",titulo:"Enrique VIII",html:`<div class="modal-layout"><div class="modal-personaje"><img src="assets/personajes/enrique.png" alt="Enrique VIII"></div><div><p>Rey inglés que rompió con Roma y dio origen a la Iglesia anglicana. Su caso muestra la unión entre política y religión.</p><div class="quote">El poder religioso también podía convertirse en poder político.</div><h3>Importancia</h3><ul><li>Separó Inglaterra de Roma.</li><li>Fortaleció el poder de la corona.</li><li>Fundó la base del anglicanismo.</li></ul>`},
+      personajePapa:{color:"#6b4b8a",bg:"#f1ecf8",icono:"⛪",titulo:"Papa León X",html:`<p>Fue el Papa durante el inicio de la Reforma. Su periodo se relaciona con críticas a las indulgencias y al poder de la Iglesia.</p><h3>Importancia</h3><p>Representa la autoridad católica que fue cuestionada por los reformadores.</p>`},
+      personajeGinebra:{color:"#2f6f73",bg:"#e8f4f3",icono:"🏙️",titulo:"Ginebra",html:`<p>Ciudad suiza clave para la expansión del calvinismo. Se convirtió en un modelo de comunidad reformada.</p><h3>Importancia</h3><p>Mostró cómo una ciudad podía organizarse bajo principios religiosos estrictos.</p>`},
+      personajeImprenta:{color:"#8a5b22",bg:"#fbf2df",icono:"🖨️",titulo:"La imprenta",html:`<p>Fue un recurso tecnológico fundamental para difundir las ideas de la Reforma por Europa.</p><h3>Importancia</h3><ul><li>Difundió panfletos y textos religiosos.</li><li>Ayudó a circular Biblias traducidas.</li><li>Permitió que las ideas llegaran a más personas.</li></ul>`},
+
+      curioBiblia:{color:"#7b5a35",bg:"#f6efe3",icono:"📜",titulo:"Biblia en alemán",html:`<p>Lutero tradujo la Biblia al alemán para que más personas pudieran leerla sin depender únicamente del clero.</p><div class="idea-final"><b>Para exposición:</b> esto ayudó a fortalecer la educación y la lectura personal.</div>`},
+      curioGinebra:{color:"#2f6f73",bg:"#e8f4f3",icono:"🏙️",titulo:"Ginebra reformada",html:`<p>Ginebra fue uno de los centros más importantes del calvinismo y se volvió ejemplo de organización religiosa y moral.</p>`},
+      curioPolitica:{color:"#b07a25",bg:"#fbf2df",icono:"👑",titulo:"Reforma y política",html:`<p>El anglicanismo demuestra que la Reforma no fue solo un cambio religioso: también alteró el poder de los reyes y los Estados.</p>`},
+      curioEducacion:{color:"#253f66",bg:"#e8eef6",icono:"📚",titulo:"Educación",html:`<p>La lectura de la Biblia impulsó la alfabetización, la traducción de textos y el interés por aprender.</p>`},
+      curioEuropa:{color:"#5d4636",bg:"#f3eee9",icono:"🌍",titulo:"Europa dividida",html:`<p>Después de la Reforma, Europa quedó dividida entre zonas católicas y protestantes, generando tensiones y guerras religiosas.</p>`},
+      curioImprenta:{color:"#8a5b22",bg:"#fbf2df",icono:"🖨️",titulo:"La imprenta",html:`<p>La imprenta hizo que las ideas reformistas se difundieran con rapidez. Fue como una red social de su época.</p>`},
+      curioFraseLutero:{color:"#253f66",bg:"#e8eef6",icono:"💬",titulo:"Frase de Lutero",html:`<div class="quote">“Mi conciencia está cautiva de la palabra de Dios.”</div><p>Esta frase resume la defensa de Lutero de seguir la Biblia y la conciencia religiosa.</p>`},
+      curioFraseExpo:{color:"#7b5a35",bg:"#f6efe3",icono:"🎤",titulo:"Cierre para exposición",html:`<div class="quote">La Reforma Protestante transformó la religión, la política, la educación y la sociedad europea.</div><p>Esta frase sirve para cerrar explicando que no fue un cambio pequeño, sino una transformación histórica.</p>`},
+
+      compOrigen:{color:"#173252",bg:"#edf3f8",icono:"📍",titulo:"Origen",html:`<p><b>Luteranismo:</b> Alemania, 1517.</p><p><b>Calvinismo:</b> Suiza, 1530 aprox.</p><p><b>Anglicanismo:</b> Inglaterra, 1534.</p>`},
+      compMotivo:{color:"#173252",bg:"#edf3f8",icono:"🔥",titulo:"Motivo principal",html:`<p>El luteranismo nació como crítica religiosa, el calvinismo como organización doctrinal estricta y el anglicanismo por una ruptura política con Roma.</p>`},
+      compSalvacion:{color:"#173252",bg:"#edf3f8",icono:"✝️",titulo:"Salvación",html:`<p><b>Luteranismo:</b> salvación por la fe.</p><p><b>Calvinismo:</b> predestinación.</p><p><b>Anglicanismo:</b> mantiene una mezcla doctrinal.</p>`},
+      compAutoridad:{color:"#173252",bg:"#edf3f8",icono:"⚖️",titulo:"Autoridad",html:`<p>Luteranismo y calvinismo enfatizan la Biblia; el anglicanismo une Iglesia y monarquía inglesa.</p>`},
+      compPaises:{color:"#2f6f73",bg:"#e8f4f3",icono:"🌍",titulo:"Países involucrados",html:`<p><b>Alemania</b> inicia la Reforma; <b>Suiza</b> organiza el calvinismo; <b>Inglaterra</b> convierte la ruptura en cambio político.</p>`},
+      compVida:{color:"#5d4636",bg:"#f3eee9",icono:"🏛️",titulo:"Forma de vida",html:`<p>El calvinismo fue más estricto; el luteranismo se centró en la fe; el anglicanismo conservó elementos tradicionales bajo control real.</p>`}
+
+    };
+
+    function crearBrillo(x, y) {
+      const layer = document.getElementById("sparkLayer");
+      for (let i = 0; i < 22; i++) {
+        const s = document.createElement("span");
+        s.className = i % 3 === 0 ? "dust" : "spark";
+        const angle = Math.random() * Math.PI * 2;
+        const dist = 45 + Math.random() * 95;
+        s.style.left = x + "px";
+        s.style.top = y + "px";
+        s.style.setProperty("--x", Math.cos(angle) * dist + "px");
+        s.style.setProperty("--y", Math.sin(angle) * dist + "px");
+        layer.appendChild(s);
+        setTimeout(() => s.remove(), 1200);
+      }
+    }
+
+    function toast(texto) {
+      const t = document.getElementById("toast");
+      t.textContent = texto;
+      t.classList.add("ver");
+      setTimeout(() => t.classList.remove("ver"), 900);
+    }
+
+    function abrir(id, event) {
+      if (event) { crearBrillo(event.clientX, event.clientY); }
+      actual = orden.indexOf(id);
+      const item = datos[id];
+      const modal = document.getElementById("modal");
+      const card = document.getElementById("modalCard");
+      const contenido = document.getElementById("contenidoModal");
+      card.style.setProperty("--modal-color", item.color);
+      card.style.setProperty("--modal-bg", item.bg);
+      contenido.innerHTML = `<div class="modal-top"><div class="modal-icon">${item.icono}</div><div><h2>${item.titulo}</h2></div></div>${item.html}`;
+      modal.classList.add("activo");
+      toast("✨ " + item.titulo);
+    }
+
+    function cerrar() { document.getElementById("modal").classList.remove("activo"); }
+    function cerrarSiFondo(event) { if (event.target.id === "modal") cerrar(); }
+    function siguiente(event) { if(event) crearBrillo(event.clientX, event.clientY); actual = (actual + 1) % orden.length; abrir(orden[actual]); }
+    function anterior(event) { if(event) crearBrillo(event.clientX, event.clientY); actual = (actual - 1 + orden.length) % orden.length; abrir(orden[actual]); }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") cerrar();
+      if (e.key === "ArrowRight") siguiente();
+      if (e.key === "ArrowLeft") anterior();
+    });
+
+    function mostrarPestana(id, boton) {
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('activa'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('activo'));
+      const pane = document.getElementById(id);
+      if (pane) pane.classList.add('activa');
+      if (boton) boton.classList.add('activo');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    const paresOriginales = [
+      { id: 1, texto: "Martín Lutero" },
+      { id: 1, texto: "Luteranismo" },
+      { id: 2, texto: "Juan Calvino" },
+      { id: 2, texto: "Predestinación" },
+      { id: 3, texto: "Enrique VIII" },
+      { id: 3, texto: "Anglicanismo" },
+      { id: 4, texto: "Alemania" },
+      { id: 4, texto: "1517" },
+      { id: 5, texto: "Biblia" },
+      { id: 5, texto: "Sola scriptura" },
+      { id: 6, texto: "Abusos en la Iglesia" },
+      { id: 6, texto: "Reforma Protestante" }
+    ];
+
+    let seleccionPares = [];
+    let paresEncontrados = 0;
+
+    function mezclar(arr) {
+      return [...arr].sort(() => Math.random() - 0.5);
+    }
+
+    function crearPares() {
+      const grid = document.getElementById('paresGrid');
+      if (!grid) return;
+      grid.innerHTML = "";
+      paresEncontrados = 0;
+      seleccionPares = [];
+      document.getElementById('paresScore').textContent = "0";
+
+      mezclar(paresOriginales).forEach((item, index) => {
+        const card = document.createElement('div');
+        card.className = 'par-card';
+        card.textContent = item.texto;
+        card.dataset.id = item.id;
+        card.dataset.index = index;
+        card.onclick = () => seleccionarPar(card);
+        grid.appendChild(card);
+      });
+    }
+
+    function seleccionarPar(card) {
+      if (card.classList.contains('correcta') || card.classList.contains('seleccionada')) return;
+
+      card.classList.add('seleccionada');
+      seleccionPares.push(card);
+
+      if (seleccionPares.length === 2) {
+        const [a, b] = seleccionPares;
+        if (a.dataset.id === b.dataset.id) {
+          a.classList.remove('seleccionada');
+          b.classList.remove('seleccionada');
+          a.classList.add('correcta');
+          b.classList.add('correcta');
+          paresEncontrados++;
+          document.getElementById('paresScore').textContent = paresEncontrados;
+          toast("✨ Par correcto");
+        } else {
+          a.classList.add('error');
+          b.classList.add('error');
+          setTimeout(() => {
+            a.classList.remove('seleccionada', 'error');
+            b.classList.remove('seleccionada', 'error');
+          }, 700);
+        }
+        seleccionPares = [];
+      }
+    }
+
+    function reiniciarPares() {
+      crearPares();
+      toast("🧩 Juego reiniciado");
+    }
+
+    crearPares();
+
+
+    function mostrarJuego(id, boton) {
+      document.querySelectorAll('.juego-panel').forEach(j => j.classList.remove('activo'));
+      document.querySelectorAll('.juego-btn').forEach(b => b.classList.remove('activo'));
+      const panel = document.getElementById(id);
+      if (panel) panel.classList.add('activo');
+      if (boton) boton.classList.add('activo');
+    }
+
+    const rpgMisiones = [
+      { titulo:"Misión 1: El inicio", pregunta:"¿Quién inició el luteranismo?", opciones:["Martín Lutero","Juan Calvino","Enrique VIII"], correcta:"Martín Lutero" },
+      { titulo:"Misión 2: Idea clave", pregunta:"¿Qué significa sola fide?", opciones:["Salvación por la fe","El rey manda","Vida estricta"], correcta:"Salvación por la fe" },
+      { titulo:"Misión 3: Ginebra", pregunta:"¿Qué corriente se relaciona más con Ginebra?", opciones:["Calvinismo","Anglicanismo","Luteranismo"], correcta:"Calvinismo" },
+      { titulo:"Misión 4: Ruptura inglesa", pregunta:"¿Qué corriente surgió por una ruptura con Roma en Inglaterra?", opciones:["Anglicanismo","Calvinismo","Luteranismo"], correcta:"Anglicanismo" },
+      { titulo:"Misión 5: Consecuencia", pregunta:"¿Qué provocó la Reforma en Europa?", opciones:["Cambios religiosos, políticos y sociales","Fin de todas las iglesias","Unidad total europea"], correcta:"Cambios religiosos, políticos y sociales" }
+    ];
+
+    let rpgIndex = 0;
+    let rpgPuntos = 0;
+
+    function cargarRpg() {
+      const m = rpgMisiones[rpgIndex];
+      const titulo = document.getElementById("rpgTitulo");
+      const pregunta = document.getElementById("rpgPregunta");
+      const opciones = document.getElementById("rpgOpciones");
+      const nivel = document.getElementById("rpgNivel");
+      const puntos = document.getElementById("rpgPuntos");
+      const mensaje = document.getElementById("rpgMensaje");
+      if (!titulo || !pregunta || !opciones) return;
+
+      titulo.textContent = m.titulo;
+      pregunta.textContent = m.pregunta;
+      nivel.textContent = rpgIndex + 1;
+      puntos.textContent = rpgPuntos;
+      mensaje.textContent = "";
+
+      opciones.innerHTML = "";
+      m.opciones.forEach(op => {
+        const b = document.createElement("button");
+        b.textContent = op;
+        b.onclick = () => responderRpg(op);
+        opciones.appendChild(b);
+      });
+    }
+
+    function responderRpg(opcion) {
+      const m = rpgMisiones[rpgIndex];
+      const mensaje = document.getElementById("rpgMensaje");
+      if (opcion === m.correcta) {
+        rpgPuntos++;
+        mensaje.textContent = "✨ Correcto. Avanzas en la misión.";
+        toast("✨ Respuesta correcta");
+        setTimeout(() => {
+          rpgIndex++;
+          if (rpgIndex >= rpgMisiones.length) {
+            mensaje.textContent = "🏆 Misión completada. Defendiste la Reforma.";
+            rpgIndex = 0;
+            rpgPuntos = 0;
+          }
+          cargarRpg();
+        }, 850);
+      } else {
+        mensaje.textContent = "Intenta otra vez. Revisa la pista histórica.";
+      }
+    }
+
+    function reiniciarRpg() {
+      rpgIndex = 0;
+      rpgPuntos = 0;
+      cargarRpg();
+      toast("🛡️ Misión reiniciada");
+    }
+
+    const quizPreguntas = [
+      { p:"¿Qué corriente defiende la predestinación?", ops:["Calvinismo","Luteranismo","Anglicanismo"], r:"Calvinismo" },
+      { p:"¿Quién rompió con Roma en Inglaterra?", ops:["Enrique VIII","Martín Lutero","Juan Calvino"], r:"Enrique VIII" },
+      { p:"¿En qué año inicia el luteranismo?", ops:["1517","1534","1530"], r:"1517" },
+      { p:"¿Qué texto fue central para la Reforma?", ops:["La Biblia","El código romano","La constitución inglesa"], r:"La Biblia" },
+      { p:"¿Qué criticó Lutero principalmente?", ops:["Indulgencias","Astronomía","Comercio marítimo"], r:"Indulgencias" }
+    ];
+
+    let quizPuntos = 0;
+
+    function nuevaPreguntaQuiz() {
+      const q = quizPreguntas[Math.floor(Math.random() * quizPreguntas.length)];
+      const p = document.getElementById("quizPregunta");
+      const ops = document.getElementById("quizOpciones");
+      const msg = document.getElementById("quizMensaje");
+      const pts = document.getElementById("quizPuntos");
+      if (!p || !ops) return;
+      p.textContent = q.p;
+      msg.textContent = "";
+      ops.innerHTML = "";
+      q.ops.forEach(op => {
+        const b = document.createElement("button");
+        b.textContent = op;
+        b.onclick = () => {
+          if (op === q.r) {
+            quizPuntos++;
+            pts.textContent = quizPuntos;
+            msg.textContent = "✨ Correcto.";
+            toast("⚡ Punto ganado");
+          } else {
+            msg.textContent = "No es esa. Intenta con otra pregunta.";
+          }
+        };
+        ops.appendChild(b);
+      });
+    }
+
+    cargarRpg();
+    nuevaPreguntaQuiz();
+
+  
+    /* MEMORY GAME FINAL: cartas que se esconden y se destapan */
+    const memoryDataFinal = [
+  {texto:"Luteranismo",par:"Martín Lutero"},
+  {texto:"Martín Lutero",par:"Luteranismo"},
+  {texto:"Calvinismo",par:"Juan Calvino"},
+  {texto:"Juan Calvino",par:"Calvinismo"},
+  {texto:"Anglicanismo",par:"Enrique VIII"},
+  {texto:"Enrique VIII",par:"Anglicanismo"},
+  {texto:"95 tesis",par:"Reforma Protestante"},
+  {texto:"Reforma Protestante",par:"95 tesis"},
+  {texto:"Predestinación",par:"Calvinismo"},
+  {texto:"Calvinismo",par:"Predestinación"},
+  {texto:"Inglaterra",par:"Anglicanismo"},
+  {texto:"Anglicanismo",par:"Inglaterra"}
+];
+
+    let firstMemoryCard = null;
+    let secondMemoryCard = null;
+    let memoryLock = false;
+    let memoryScore = 0;
+
+    function crearMemoryGameFinal(){
+      const grid = document.getElementById("memoryGrid");
+      if(!grid) return;
+
+      grid.innerHTML = "";
+      firstMemoryCard = null;
+      secondMemoryCard = null;
+      memoryLock = false;
+      memoryScore = 0;
+
+      const score = document.getElementById("memoryScore");
+      if(score) score.textContent = "0";
+
+      const shuffled = [...memoryDataFinal].sort(() => Math.random() - 0.5);
+
+      shuffled.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "memory-card";
+        card.dataset.value = item.texto;
+        card.dataset.par = item.par;
+
+        card.innerHTML = `
+          <div class="memory-front">?</div>
+          <div class="memory-back">${item.texto}</div>
+        `;
+
+        card.addEventListener("click", () => flipMemoryCard(card));
+        grid.appendChild(card);
+      });
+    }
+
+    function flipMemoryCard(card){
+      if(memoryLock) return;
+      if(card.classList.contains("correcta")) return;
+      if(card === firstMemoryCard) return;
+
+      card.classList.add("flip");
+
+      if(!firstMemoryCard){
+        firstMemoryCard = card;
+        return;
+      }
+
+      secondMemoryCard = card;
+      checkMemoryMatch();
+    }
+
+    function checkMemoryMatch(){
+      const a = firstMemoryCard.dataset.value;
+      const b = secondMemoryCard.dataset.value;
+      const aPar = firstMemoryCard.dataset.par;
+      const bPar = secondMemoryCard.dataset.par;
+
+      const match =
+        (aPar === b) || (bPar === a);
+
+      if(match){
+        firstMemoryCard.classList.add("correcta");
+        secondMemoryCard.classList.add("correcta");
+        memoryScore++;
+
+        const score = document.getElementById("memoryScore");
+        if(score) score.textContent = memoryScore;
+
+        if(typeof toast === "function") toast("✨ Par encontrado");
+
+        firstMemoryCard = null;
+        secondMemoryCard = null;
+        memoryLock = false;
+      } else {
+        memoryLock = true;
+        setTimeout(() => {
+          firstMemoryCard.classList.remove("flip");
+          secondMemoryCard.classList.remove("flip");
+          firstMemoryCard = null;
+          secondMemoryCard = null;
+          memoryLock = false;
+        }, 900);
+      }
+    }
+
+    function reiniciarMemoryGame(){
+      crearMemoryGameFinal();
+      if(typeof toast === "function") toast("🎴 Cartas reiniciadas");
+    }
+
+    crearMemoryGameFinal();
+
+</script>
+</body>
+</html>
